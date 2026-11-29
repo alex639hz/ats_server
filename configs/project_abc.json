@@ -1,0 +1,10 @@
+{
+    "title": "abc",
+    "power": [
+        {"title":"ps1","type":"ext","voltage":1.8},
+        {"title":"ps2","type":"ext","voltage":3.0},
+        {"title":"ps3","type":"int","voltage":0.7},
+        {"title":"ps4","type":"int","voltage":0.8},
+        {"title":"ps5","type":"int","voltage":0.9}
+    ]
+}
