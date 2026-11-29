@@ -6,21 +6,21 @@ import types
 import time
 import numpy as np
 from datetime import datetime
-from typing import TYPE_CHECKING, List, cast
+from typing import TYPE_CHECKING, Final, List, cast
 from io import BufferedWriter
 from pathlib import Path
 from pyvisa.resources import MessageBasedResource
 from enum import Enum
 from ats_engine.utils import Utils
-from project.instruments.instrument_repo import repository
-from project.instruments.instrument_type import InstrumentType
+from instruments.instrument_repo import repository
+from instruments.instrument_type import InstrumentType
 
-import project.instruments.virtual.virtual_instrument_server as v_server
+import instruments.virtual.virtual_instrument_server as v_server
 
 if TYPE_CHECKING:
-    from project.instruments.types.instrument_power_supply import PowerSupply
-    from project.instruments.types.instrument_scope import Scope
-    from project.instruments.types.instrument_dmm import Dmm
+    from instruments.types.instrument_power_supply import PowerSupply
+    from instruments.types.instrument_scope import Scope
+    from instruments.types.instrument_dmm import Dmm
 
 logger = logging.getLogger("[instrument]")
 
@@ -329,7 +329,7 @@ class Instrument:
     def virtual_server_start_single(self) -> None:
 
         def start_virtual_instrument() -> None:
-            from project.instruments.virtual.virtual_instrument_factory import (
+            from instruments.virtual.virtual_instrument_factory import (
                 virtual_instrument_factory,
             )
 

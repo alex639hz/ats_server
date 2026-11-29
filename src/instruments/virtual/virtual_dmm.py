@@ -1,5 +1,5 @@
-from project.instruments.instrument import Instrument
-from project.instruments.virtual.virtual_base import VirtualInstrumentBase
+from instruments.instrument import Instrument
+from instruments.virtual.virtual_base import VirtualInstrumentBase
 
 
 class VirtualDmm(VirtualInstrumentBase):

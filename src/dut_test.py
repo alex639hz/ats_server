@@ -3,14 +3,14 @@
 import logging
 
 # from engine.framework import framework
-from ats_engine.constants import *
+# from ats_engine.constants import *
 from ats_engine.framework import framework
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
 from project.project import Project
-from project.instruments.types.instrument_scope import Scope
-from project.instruments.serial_instrument import InstrumentSerial
+from instruments.types.instrument_scope import Scope
+from instruments.serial_instrument import InstrumentSerial
 
 logger = logging.getLogger("[user]")
 

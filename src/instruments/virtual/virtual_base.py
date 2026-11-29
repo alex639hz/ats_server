@@ -1,5 +1,5 @@
 import math
-from project.instruments.instrument import Instrument
+from instruments.instrument import Instrument
 import logging
 
 logger = logging.getLogger("[V_Scope]")

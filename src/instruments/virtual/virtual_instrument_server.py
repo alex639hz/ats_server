@@ -4,7 +4,7 @@ import logging
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from project.instruments.instrument import Instrument
+    from instruments.instrument import Instrument
 
 
 HOST = "127.0.0.1"

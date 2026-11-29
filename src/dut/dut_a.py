@@ -1,8 +1,6 @@
 import time
 
-from ats_engine.constants import *
-from project.types import *
-from ats_engine.utils import *
+from dut.dut_datatypes import *
 
 
 class DutRegisterMap:
