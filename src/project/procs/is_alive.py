@@ -3,7 +3,7 @@
 import logging
 from pathlib import Path
 
-from ats_engine.constants import DEF_DB_COL_RUNTIME
+from ats_engine.constants import DEF_DB_COL_RUNTIME 
 from ats_engine.procedure import Procedure
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
@@ -24,11 +24,14 @@ def runtime_heartbeat(step_interface: StepInterface):
     start_time = procedure.framework.context.attribute_get("start_time")
     ping_time = procedure.framework.get_time_datetime()
     try:
+        # one document per station; create it on first ping if it does not exist yet
         database.update_one(
             DEF_DB_COL_RUNTIME,
-            {"start_time": start_time},
-            {"last_ping": ping_time, "station_id": STATION_ID},
+            {"_id": STATION_ID},
+            {"station_id": STATION_ID, "start_time": start_time, "last_ping": ping_time},
+            upsert=True,
         )
+        pass
     except Exception as err:
         procedure.log_err(f"is_alive: last_ping not saved: {err}")
 
