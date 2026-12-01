@@ -10,7 +10,7 @@ from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
 from project.base_project import BaseProject
-from dut.dut_a import DutA
+from dut.dut_a.dut_a import DutA
 
 # from project.presets.power_integrity import TestBuilderPowerSupply
 

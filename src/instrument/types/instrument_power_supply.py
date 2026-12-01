@@ -2,8 +2,8 @@ import time
 import logging
 from ats_engine.constants import STEP
 from ats_engine.utils import Utils
-from instruments.instrument import Instrument
-from instruments.instrument_repo import repository
+from instrument.instrument import Instrument
+from instrument.instrument_repo import repository
 
 logger = logging.getLogger("instrument_power")
 

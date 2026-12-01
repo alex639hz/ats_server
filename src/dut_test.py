@@ -9,16 +9,17 @@ from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
 from project.project import Project
-from instruments.types.instrument_scope import Scope
-from instruments.serial_instrument import InstrumentSerial
+from instrument.types.serial_instrument import InstrumentSerial
+from station.station import station
 
 logger = logging.getLogger("[user]")
 
 
-class DutTest(Project):
+class DutTest:
 
     def __init__(self, config):
-        super().__init__(config)
+
+        # super().__init__(config)
 
         dut_test = self.build_dut_test()
         USE_BASE_PROJECT = False
@@ -32,8 +33,7 @@ class DutTest(Project):
 
     def build_dut_test(self):
         dut_flow_build = ProcedureBuilder("dut_test")
-        # dut_flow_build.step_call(self.runtime_visa)
-        dut_flow_build.step_call(self.runtime_dut_test)
+        dut_flow_build.step_call(self.runtime_step_example)
         dut_flow = dut_flow_build.generate_procedure()
         return dut_flow
 
@@ -69,3 +69,9 @@ class DutTest(Project):
                 procedure.nextstate_exit()
 
         return msg
+
+    def runtime_step_example(self, step_interface: StepInterface):
+        procedure, args = Utils.extract_step_interface(step_interface)
+        list = station.power_list_all()
+        print(list)
+        return

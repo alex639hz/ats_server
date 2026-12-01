@@ -16,11 +16,11 @@ from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
 
 from project.conf import project_path
-from instruments.instrument_repo import repository
-from instruments.types.instrument_power_supply import PowerSupply
-from instruments.types.instrument_dmm import Dmm
+from instrument.instrument_repo import repository
+from instrument.types.instrument_power_supply import PowerSupply
+from instrument.types.instrument_dmm import Dmm
 
-from project.libs.validation_session import DEF_PASS, ValidationSession
+from lib.validation_session import DEF_PASS, ValidationSession
 
 # from project.instruments.types.instrument_scope import Scope
 # from project.presets.power_integrity import TestBuilderPowerSupply
@@ -41,9 +41,9 @@ class BaseProject:
     @staticmethod
     def start_is_alive():
         """Start the is_alive heartbeat procedure and register it with the framework."""
-        from project.libs.is_alive import build_is_alive_procedure
+        from procs.is_alive_proc import export_procedure
 
-        procedure = build_is_alive_procedure()
+        procedure = export_procedure()
         procedure.start()
         framework.procedure_append(procedure)
 

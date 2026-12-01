@@ -9,8 +9,8 @@ import numpy as np
 # from engine.utils import Utils
 
 # from engine.instruments.instrument import Instrument
-from instruments.instrument import Instrument
-from instruments.instrument_repo import repository
+from instrument.instrument import Instrument
+from instrument.instrument_repo import repository
 
 logger = logging.getLogger("[scope]")
 

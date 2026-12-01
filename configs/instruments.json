@@ -16,11 +16,27 @@
         "virtual_port": 5026
     },
     {
-        "label": "ps",
+        "label": "ps1v2",
         "type": "PS",
         "model": "BBB001",
         "address": "TCPIP::127.0.0.1::5027::SOCKET",
         "virtual": true,
         "virtual_port": 5027
+    },
+    {
+        "label": "ps1v5",
+        "type": "PS",
+        "model": "BBB001",
+        "address": "TCPIP::127.0.0.1::5028::SOCKET",
+        "virtual": true,
+        "virtual_port": 5028
+    },
+    {
+        "label": "ps1v8",
+        "type": "PS",
+        "model": "BBB001",
+        "address": "TCPIP::127.0.0.1::5029::SOCKET",
+        "virtual": true,
+        "virtual_port": 5029
     }
 ]

@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 # AnyInstrument = InstrumentDmm | InstrumentPowerSupply | InstrumentScope
 
 if TYPE_CHECKING:
-    from instruments.instrument import Instrument
+    from instrument.instrument import Instrument
 
 # if TYPE_CHECKING:
 #     from engine.instruments.instrument_factory import AnyInstrument
@@ -70,10 +70,10 @@ class InstrumentRepo:
 
     def instrument_factory(self, instrument={}):
 
-        from instruments.instrument_type import InstrumentType
-        from instruments.types.instrument_dmm import Dmm
-        from instruments.types.instrument_power_supply import PowerSupply
-        from instruments.types.instrument_scope import Scope
+        from instrument.instrument_type import InstrumentType
+        from instrument.types.instrument_dmm import Dmm
+        from instrument.types.instrument_power_supply import PowerSupply
+        from instrument.types.instrument_scope import Scope
 
         existing_instrument = repository.get_by_label(instrument["label"])
         if existing_instrument:

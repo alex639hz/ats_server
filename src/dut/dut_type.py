@@ -1,8 +1,8 @@
 from typing import TYPE_CHECKING, Any, Tuple, NewType, TypeAlias, TypedDict
 
-from instruments.types.instrument_scope import Scope
-from instruments.types.instrument_dmm import Dmm
-from instruments.types.instrument_power_supply import PowerSupply
+from instrument.types.instrument_scope import Scope
+from instrument.types.instrument_dmm import Dmm
+from instrument.types.instrument_power_supply import PowerSupply
 
 _DEF_REG_ADDRESS = 0
 _DEF_BIT_INDEX = 1

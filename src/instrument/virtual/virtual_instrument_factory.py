@@ -1,9 +1,9 @@
 # from virtual.virtual_scope import VirtualScope
-from instruments.instrument import Instrument
-from instruments.instrument_type import InstrumentType
-from instruments.virtual.virtual_dmm import VirtualDmm
-from instruments.virtual.virtual_scope import VirtualScope
-from instruments.virtual.virtual_power_supply import VirtualPowerSupply
+from instrument.instrument import Instrument
+from instrument.instrument_type import InstrumentType
+from instrument.virtual.virtual_dmm import VirtualDmm
+from instrument.virtual.virtual_scope import VirtualScope
+from instrument.virtual.virtual_power_supply import VirtualPowerSupply
 
 
 def virtual_instrument_factory(instrument: Instrument):

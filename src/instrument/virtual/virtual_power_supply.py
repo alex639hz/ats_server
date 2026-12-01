@@ -1,5 +1,5 @@
-from project.instruments.instrument import Instrument
-from project.instruments.virtual.virtual_base import VirtualInstrumentBase
+from instrument.instrument import Instrument
+from instrument.virtual.virtual_base import VirtualInstrumentBase
 
 
 class VirtualPowerSupply(VirtualInstrumentBase):

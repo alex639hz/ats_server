@@ -3,7 +3,7 @@
 import logging
 from pathlib import Path
 
-from ats_engine.constants import DEF_DB_COL_RUNTIME 
+from ats_engine.constants import DEF_DB_COL_RUNTIME
 from ats_engine.procedure import Procedure
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
@@ -12,8 +12,9 @@ from ats_engine.db import database
 
 PROCEDURE_LABEL = "is_alive"
 HEARTBEAT_SECONDS = 1.0
-STATION_CONFIG_PATH = Path(__file__).resolve().parents[3] / "configs" / "station.json"
-STATION_ID = Utils.read_json(STATION_CONFIG_PATH)["station_id"]
+config_path = Path("C:/Users/lab_ccd01/Desktop/ats/ats_server/configs/station.json")
+config = Utils.read_json(config_path)
+station_id = config["station_id"]
 
 
 def runtime_heartbeat(step_interface: StepInterface):
@@ -27,8 +28,12 @@ def runtime_heartbeat(step_interface: StepInterface):
         # one document per station; create it on first ping if it does not exist yet
         database.update_one(
             DEF_DB_COL_RUNTIME,
-            {"_id": STATION_ID},
-            {"station_id": STATION_ID, "start_time": start_time, "last_ping": ping_time},
+            {"_id": station_id},
+            {
+                "station_id": station_id,
+                "start_time": start_time,
+                "last_ping": ping_time,
+            },
             upsert=True,
         )
         pass
@@ -40,16 +45,16 @@ def runtime_heartbeat(step_interface: StepInterface):
     return f"alive: {ping_time.isoformat()} (count={count})"
 
 
-def ensure_runtime_index():
-    """Index the 'runtime' collection by station_id (no-op if the index already exists)."""
-    try:
-        database.create_index(DEF_DB_COL_RUNTIME, "station_id")
-    except Exception as err:
-        logging.getLogger("[framework]").error(f"runtime index not created: {err}")
+# def ensure_runtime_index():
+#     """Index the 'runtime' collection by station_id (no-op if the index already exists)."""
+#     try:
+#         database.create_index(DEF_DB_COL_RUNTIME, "station_id")
+#     except Exception as err:
+#         logging.getLogger("[framework]").error(f"runtime index not created: {err}")
+#     ensure_runtime_index()
 
 
-def build_is_alive_procedure() -> Procedure:
-    ensure_runtime_index()
+def export_procedure() -> Procedure:
     builder = ProcedureBuilder(PROCEDURE_LABEL)
     builder.step_call(runtime_heartbeat, label="heartbeat")
     return builder.generate_procedure()

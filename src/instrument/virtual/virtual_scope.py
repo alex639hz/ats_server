@@ -1,9 +1,9 @@
 import math
 import time
-from instruments.instrument import Instrument
+from instrument.instrument import Instrument
 import logging
 
-from instruments.virtual.virtual_base import VirtualInstrumentBase
+from instrument.virtual.virtual_base import VirtualInstrumentBase
 
 logger = logging.getLogger("[virtual_scope]")
 
