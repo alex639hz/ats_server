@@ -1,6 +1,6 @@
 """Author: Alex Zvuluny | Email: alex.639hz@gmail.com"""
 
-from dut_test import DutTest
+from user_script import DutTest
 from ats_engine.framework import framework
 
 config = {

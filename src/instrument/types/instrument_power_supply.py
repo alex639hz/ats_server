@@ -28,6 +28,14 @@ class PowerSupply(Instrument):
     def __init__(self, instrument):
         super().__init__(instrument)
 
+    def power_on(self):
+        logger.info(f"power on: {self._label}")
+        return self
+
+    def power_off(self):
+        logger.info(f"power off: {self._label}")
+        return self
+
     def api_set_channel_state(self, state):
         # state = "ON" if state else "OFF"
         self.request(f"OUTPUT {self._channel} {state}")

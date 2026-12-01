@@ -2,7 +2,7 @@ from enum import Enum
 
 
 class InstrumentType(Enum):
-    PS = "PS"
+    POWER = "POWER"
     DMM = "DMM"
     SCOPE = "SCOPE"
     DAQ = "DAQ"

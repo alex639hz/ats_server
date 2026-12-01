@@ -17,7 +17,8 @@
     },
     {
         "label": "ps1v2",
-        "type": "PS",
+        "voltage": 1.2,
+        "type": "POWER",
         "model": "BBB001",
         "address": "TCPIP::127.0.0.1::5027::SOCKET",
         "virtual": true,
@@ -25,7 +26,8 @@
     },
     {
         "label": "ps1v5",
-        "type": "PS",
+        "voltage": 1.5,
+        "type": "POWER",
         "model": "BBB001",
         "address": "TCPIP::127.0.0.1::5028::SOCKET",
         "virtual": true,
@@ -33,7 +35,8 @@
     },
     {
         "label": "ps1v8",
-        "type": "PS",
+        "voltage": 1.8,
+        "type": "POWER",
         "model": "BBB001",
         "address": "TCPIP::127.0.0.1::5029::SOCKET",
         "virtual": true,

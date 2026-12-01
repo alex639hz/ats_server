@@ -9,9 +9,11 @@ from ats_engine.procedure import Procedure
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
+from instrument.instrument_type import InstrumentType
 from project.base_project import BaseProject
 from dut.dut_a.dut_a import DutA
 from instrument.instrument_repo import repository
+from instrument.types.instrument_power_supply import PowerSupply
 
 logger = logging.getLogger("[station]")
 
@@ -41,13 +43,17 @@ class Station:
             # logger.info(f"Station config loaded from '{config_path}'")
 
     def power_on(self):
-        pass
+        stack = repository.stack_by_type(InstrumentType.POWER)
+        [ps.power_on() for ps in stack if isinstance(ps, PowerSupply)]
+        return self
 
     def power_off(self):
-        pass
+        stack = repository.stack_by_type(InstrumentType.POWER)
+        [ps.power_off() for ps in stack if isinstance(ps, PowerSupply)]
+        return self
 
-    def power_list_all(self):
-        return ["aaa", "aaa", "aaa"]
+    def list_power_sources(self):
+        return repository.get_labels_by_type(InstrumentType.POWER)
 
     def power_list_connected(self):
         pass

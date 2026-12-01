@@ -422,7 +422,7 @@ class Instrument:
             Instrument.Models.DMM_MODEL_K2100: InstrumentType.DMM,
             Instrument.Models.DMM_MODEL_K2100: InstrumentType.DMM,
             Instrument.Models.DMM_MODEL_OTHER: InstrumentType.DMM,
-            Instrument.Models.POWER_SUPPLY_MODEL_OTHER: InstrumentType.PS,
+            Instrument.Models.POWER_SUPPLY_MODEL_OTHER: InstrumentType.POWER,
         }
 
         instrument_type = model_to_type_map[model].value

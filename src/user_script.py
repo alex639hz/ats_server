@@ -72,6 +72,9 @@ class DutTest:
 
     def runtime_step_example(self, step_interface: StepInterface):
         procedure, args = Utils.extract_step_interface(step_interface)
-        list = station.power_list_all()
+        list = station.list_power_sources()
         print(list)
+        station.power_on()
+        station.power_off()
+        station.
         return

@@ -11,7 +11,7 @@ def virtual_instrument_factory(instrument: Instrument):
     instrument_type = InstrumentType(instrument._type)
     if instrument_type is InstrumentType.SCOPE:
         return VirtualScope(instrument)
-    elif instrument_type is InstrumentType.PS:
+    elif instrument_type is InstrumentType.POWER:
         return VirtualPowerSupply(instrument)
     elif instrument_type is InstrumentType.DMM:
         return VirtualDmm(instrument)
