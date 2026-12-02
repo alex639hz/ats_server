@@ -15,7 +15,7 @@ from instrument.types.serial_instrument import InstrumentSerial
 logger = logging.getLogger("[user]")
 
 
-class DutTest(Project):
+class SerialExample(Project):
 
     def __init__(self, config):
         super().__init__(config)
@@ -32,8 +32,7 @@ class DutTest(Project):
 
     def build_dut_test(self):
         dut_flow_build = ProcedureBuilder("dut_test")
-        # dut_flow_build.step_call(self.runtime_visa)
-        dut_flow_build.step_call(self.runtime_dut_test)
+        dut_flow_build.step_call(self.runtime_visa)
         dut_flow = dut_flow_build.generate_procedure()
         return dut_flow
 
@@ -47,25 +46,3 @@ class DutTest(Project):
         instrument.close()
 
         return msg_from_visa
-
-    def runtime_dut_test(self, step_interface: StepInterface):
-        procedure, args = Utils.extract_step_interface(step_interface)
-        counter = procedure.context.attribute_get("counter", 0)
-        counter = counter + 1
-        procedure.context.attribute_set("counter", counter)
-        msg = f"counter: {counter}"
-        sleep_seconds = 3
-        max_count = 5
-
-        operation = ["forever", "count"][0]
-
-        if operation == "forever":
-            procedure.nextstate_sleep_and_repeat(sleep_seconds)
-        elif operation == "count":
-            if counter < max_count:
-                procedure.nextstate_sleep_and_repeat(sleep_seconds)
-            else:
-                msg = f"completed: {counter}"
-                procedure.nextstate_exit()
-
-        return msg

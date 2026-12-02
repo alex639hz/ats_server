@@ -34,18 +34,6 @@ logger = logging.getLogger("[user]")
 class BaseProject:
     def __init__(self, config):
         self.config = config
-        # self.init_repo_by_json()
-        if config.get("heartbeat_enable", False):
-            self.start_is_alive()
-
-    @staticmethod
-    def start_is_alive():
-        """Start the is_alive heartbeat procedure and register it with the framework."""
-        from procs.is_alive_proc import export_procedure
-
-        procedure = export_procedure()
-        procedure.start()
-        framework.procedure_append(procedure)
 
     def base_flow_export(self, project_procedure: Procedure):
         base_flow_build = ProcedureBuilder("beta")

@@ -22,13 +22,6 @@ class InstrumentBase:
     super().__init__(conf).
     """
 
-    class Models(Enum):
-        DMM_MODEL_K2000 = "K2000"
-        DMM_MODEL_K2100 = "K2100"
-        DMM_MODEL_34401 = "34401"
-        DMM_MODEL_OTHER = "DMM_MODEL_OTHER"
-        POWER_SUPPLY_MODEL_OTHER = "POWER_MODEL_OTHER"
-
     def __init__(self, conf: dict):
         self._conf = conf
         self._label: str = conf["label"]

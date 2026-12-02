@@ -1,16 +1,14 @@
 """Author: Alex Zvuluny | Email: alex.639hz@gmail.com"""
 
-from user_script import DutTest
+from user_script import UserScritpt
 from ats_engine.framework import framework
+from procs.boot_proc import export_procedure as export_procedure_boot
 
-config = {
-    "phase": "A0",
-    "phases": ["A0", "A1", "A2"],
-    "heartbeat_enable": True,  # start the is_alive heartbeat procedure (project/procs/is_alive.py)
-}
+boot_proc = export_procedure_boot()
 
+framework.procedure_append(boot_proc)
 
-project = DutTest(config)
+UserScritpt()
 
 try:
 

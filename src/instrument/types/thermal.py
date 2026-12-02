@@ -13,14 +13,14 @@ class Thermal(InstrumentTcp):
         super().__init__(instrument)
         self._model = self._model or self.DEF_MODEL
 
-    def set_themal_source(self, source):
-        pass
+    def get_temperature(self):
+        return 10.25
 
     def set_setpoint(self, setpoint):
         pass
 
-    def start(self, setpoint):
+    def start(self):
         pass
 
-    def stop(self, setpoint):
+    def stop(self):
         pass

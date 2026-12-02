@@ -1,21 +1,34 @@
-# from engine.constants import DEF_STEP_OP
-# from engine.utils import Utils
+from enum import Enum
 
-# from typing import TYPE_CHECKING
 from instrument.instrument_scpi import InstrumentScpi
 
-# if TYPE_CHECKING:
+
+class DmmModel(Enum):
+    K2000 = "K2000"
+    K2100 = "K2100"
+    HP34401 = "34401"
+    OTHER = "OTHER"
+
+    @classmethod
+    def _missing_(cls, value):
+        """Case-insensitive lookup. Unknown models are OTHER."""
+        name = str(value).strip().upper()
+        for model in cls:
+            if model.value == name:
+                return model
+        return cls.OTHER
 
 
 class Dmm(InstrumentScpi):
-    # DEF_MODEL_K2000 = "K2000"
-    # DEF_MODEL_K2100 = "K2100"
-    # DEF_MODEL_34401 = "34401"
-    # all_dmm_models = [DEF_MODEL_K2000, DEF_MODEL_K2100]
+
+    KEITHLEY_MODELS = (DmmModel.K2000, DmmModel.K2100)
 
     def __init__(self, instrument):
+        self._dmm_model = DmmModel(instrument.get("model"))
         super().__init__(instrument)
-        _MODEL = self.Models.DMM_MODEL_K2000
+
+    def get_dmm_model(self) -> DmmModel:
+        return self._dmm_model
 
     def setup(self):
         pass
@@ -33,8 +46,7 @@ class Dmm(InstrumentScpi):
     def api_get_voltage_precision(self, precision=0.1):
         self.request(f":MEASURE:VOLTAGE:DC? ...({precision})...")
 
-        K_MODELS = [self.Models.DMM_MODEL_K2000, self.Models.DMM_MODEL_K2100]
-        if self._model in K_MODELS:
+        if self._dmm_model in self.KEITHLEY_MODELS:
             return self.request(":MEAS:VOLT:DC?")
 
         self.request("CONF:VOLT:DC")
@@ -42,13 +54,13 @@ class Dmm(InstrumentScpi):
         return self.request("READ?")
 
     def api_load_setup(self):
-        if self._model == self.Models.DMM_MODEL_34401:
+        if self._dmm_model is DmmModel.HP34401:
             return self.request("*ESE 60;*SRE 56;*CLS;:STAT:QUES:ENAB 32767")
         else:
             return self.api_rst_and_opc()
 
     def api_configure(self, dmm_mode):
-        if self._model == self.Models.DMM_MODEL_K2000:
+        if self._dmm_model is DmmModel.K2000:
             if dmm_mode == "D":
                 self.request(':FUNC "DIOD";:DIOD:CURR:RANG 0.001')
             else:
@@ -64,7 +76,7 @@ class Dmm(InstrumentScpi):
             res[0] = res[0].replace("VDC", "")
             return "{:.5f}".format(float(res[0]))
 
-        elif self._model == self.Models.DMM_MODEL_K2100:
+        elif self._dmm_model is DmmModel.K2100:
             if dmm_mode == "D":
                 self.request(':FUNC "DIOD";')
             else:
@@ -78,7 +90,7 @@ class Dmm(InstrumentScpi):
             dmm_result[0] = dmm_result[0].replace("VDC", "")
             return "{:.5f}".format(float(dmm_result[0]))
 
-        elif self._model == self.Models.DMM_MODEL_34401:
+        elif self._dmm_model is DmmModel.HP34401:
             if dmm_mode == "D":
                 self.request(":CONF:DIOD")
             else:

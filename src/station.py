@@ -10,6 +10,7 @@ from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
 from instrument.instrument_types import InstrumentType
+from instrument.types.thermal import Thermal
 from project.base_project import BaseProject
 from dut.dut_a.dut_a import DutA
 from instrument.instrument_repo import repository
@@ -25,6 +26,7 @@ class Station:
         self.config: dict = {}
 
         repository.initialize_with_json(DEF_PATH_CONF_INSTRUMENTS)
+        self.thermal = self.get_thermal_instrument()
 
         if config_path is None:
             config_path = str(DEF_PATH_CONF_STATION)
@@ -62,9 +64,35 @@ class Station:
         results = stack.get_labels()
         return results
 
-    def get_thermal_instrument(self):
-        stack = repository.stack_by_type(InstrumentType.THERMAL)
-        return stack.get_element_by_index(0)
+    def get_thermal_instrument(self) -> Thermal:
+        """Return the first registered thermal instrument."""
+        # iterate the repository directly: its shared stack is overwritten by
+        # every stack_by_type() call
+        for instrument in repository:
+            if isinstance(instrument, Thermal):
+                return instrument
+        raise RuntimeError(
+            f"no thermal instrument defined in '{DEF_PATH_CONF_INSTRUMENTS}'"
+        )
+
+    def thermal_start(self):
+        self.thermal.start()
+
+    def thermal_stop(self):
+        self.thermal.stop()
+
+    def thermal_setpoint(self, setpoint):
+        self.thermal.set_setpoint(setpoint)
+
+    def thermal_get(self):
+        return self.thermal.get_temperature()
+
+    def runtimt_wait_for_setpoint(self, step_interface: StepInterface):
+        procedure, args = Utils.extract_step_interface(step_interface)
+        sample = self.thermal_get()
+
+        procedure.context.attribute_set("thermal", {})
+        pass
 
 
 station = Station()

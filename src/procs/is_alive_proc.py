@@ -10,7 +10,7 @@ from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
 from ats_engine.db import database
 
-PROCEDURE_LABEL = "is_alive"
+PROCEDURE_LABEL = "heartbeat"
 HEARTBEAT_SECONDS = 1.0
 config_path = Path("C:/Users/lab_ccd01/Desktop/ats/ats_server/configs/station.json")
 config = Utils.read_json(config_path)
@@ -45,16 +45,7 @@ def runtime_heartbeat(step_interface: StepInterface):
     return f"alive: {ping_time.isoformat()} (count={count})"
 
 
-# def ensure_runtime_index():
-#     """Index the 'runtime' collection by station_id (no-op if the index already exists)."""
-#     try:
-#         database.create_index(DEF_DB_COL_RUNTIME, "station_id")
-#     except Exception as err:
-#         logging.getLogger("[framework]").error(f"runtime index not created: {err}")
-#     ensure_runtime_index()
-
-
 def export_procedure() -> Procedure:
     builder = ProcedureBuilder(PROCEDURE_LABEL)
-    builder.step_call(runtime_heartbeat, label="heartbeat")
+    builder.step_call(runtime_heartbeat)
     return builder.generate_procedure()
