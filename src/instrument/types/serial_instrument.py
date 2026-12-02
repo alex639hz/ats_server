@@ -3,7 +3,10 @@ from typing import cast
 
 import pyvisa
 from pyvisa import constants
-from pyvisa.resources import MessageBasedResource, SerialInstrument
+from pyvisa.resources import SerialInstrument
+
+from instrument.instrument_base import InstrumentBase
+from instrument.instrument_types import InstrumentType
 
 DEF_SERIAL_RESPONSE_DELAY_SECONDS = 1
 DEF_SERIAL_PORT_PREFIX = "ASRL"
@@ -11,9 +14,9 @@ DEF_SERIAL_PORT_INDEX = 0
 DEF_TERMINATION_CHAR = ">"
 
 
-class InstrumentSerial:
+class InstrumentSerial(InstrumentBase):
     def __init__(self, port: int | None = None):
-        resource_manager = pyvisa.ResourceManager()
+        self._resource_manager = resource_manager = pyvisa.ResourceManager()
 
         if port is not None:
             self.port = f"{DEF_SERIAL_PORT_PREFIX}{port}::INSTR"
@@ -31,8 +34,17 @@ class InstrumentSerial:
         
         print(f"found port: {self.port}")
 
+        super().__init__(
+            {
+                "label": f"serial_{self.port}",
+                "type": InstrumentType.SERIAL,
+                "address": self.port,
+            }
+        )
+
+    def connect(self) -> None:
         self.connection = cast(
-            SerialInstrument, resource_manager.open_resource(self.port)
+            SerialInstrument, self._resource_manager.open_resource(self.port)
         )
         self.connection.baud_rate = 115200
         self.connection.parity = constants.Parity.none
@@ -73,6 +85,7 @@ class InstrumentSerial:
             print(f"VisaIOError: {e}")
             result = ""
         return result
+
     def close(self) -> None:
         """Close the pyvisa resource for this port."""
         self.connection.close()

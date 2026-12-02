@@ -1,23 +1,18 @@
-from instrument.instrument import Instrument
-from instrument.virtual.virtual_base import VirtualInstrumentBase
+from instrument.virtual.virtual_scpi import VirtualInstrumentScpi
 
 
-class VirtualPowerSupply(VirtualInstrumentBase):
+class VirtualPowerSupply(VirtualInstrumentScpi):
 
-    def __init__(self, instrument: Instrument):
+    idn = "V-PS 1.0"
+
+    def __init__(self, instrument):
         super().__init__(instrument)
         self.voltage = 5.0
         self.current_limit = 1.0
         self.output = False
 
-    def handle_command(self, cmd: str) -> bytes | None:
+    def handle_scpi(self, cmd: str) -> bytes | None:
         cmd = cmd.strip().upper()
-
-        if cmd == "*IDN?":
-            return b"V-PS 1.0\n"
-
-        if cmd == "*TST?":
-            return b"Test OK\n"
 
         # Voltage
         if cmd.startswith("VOLT "):

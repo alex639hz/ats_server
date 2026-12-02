@@ -2,7 +2,7 @@ import time
 import logging
 from ats_engine.constants import STEP
 from ats_engine.utils import Utils
-from instrument.instrument import Instrument
+from instrument.instrument_scpi import InstrumentScpi
 from instrument.instrument_repo import repository
 
 logger = logging.getLogger("instrument_power")
@@ -17,7 +17,7 @@ OUTPUT_OFF = False
 """
 
 
-class PowerSupply(Instrument):
+class PowerSupply(InstrumentScpi):
     DEF_CHANNEL_STATE_OFF = 0
     DEF_CHANNEL_STATE_ON = 1
     _model = "N6700C"

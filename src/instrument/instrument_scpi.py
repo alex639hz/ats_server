@@ -2,25 +2,14 @@ import pyvisa
 import threading
 import queue
 import logging
-import types
-import time
 import numpy as np
-from datetime import datetime
-from typing import TYPE_CHECKING, Final, List, cast
+from typing import Final, List, cast
 from io import BufferedWriter
-from pathlib import Path
 from pyvisa.resources import MessageBasedResource
 from enum import Enum
 from ats_engine.utils import Utils
-from instrument.instrument_repo import repository
-from instrument.instrument_type import InstrumentType
-
-import instrument.virtual.virtual_instrument_server as v_server
-
-if TYPE_CHECKING:
-    from instrument.types.instrument_power_supply import PowerSupply
-    from instrument.types.instrument_scope import Scope
-    from instrument.types.instrument_dmm import Dmm
+from instrument.instrument_base import InstrumentBase
+from instrument.instrument_types import InstrumentType
 
 logger = logging.getLogger("[instrument]")
 
@@ -39,57 +28,19 @@ DEF_SHOULD_LOG_SCPI = False
 visa_resource_manager = pyvisa.ResourceManager()
 
 
-class Instrument:
+class InstrumentScpi(InstrumentBase):
+    """Instrument controlled with SCPI commands over VISA."""
 
-    class Models(Enum):
-        DMM_MODEL_K2000 = "K2000"
-        DMM_MODEL_K2100 = "K2100"
-        DMM_MODEL_34401 = "34401"
-        DMM_MODEL_OTHER = "DMM_MODEL_OTHER"
-        POWER_SUPPLY_MODEL_OTHER = "POWER_MODEL_OTHER"
+    connection: MessageBasedResource = None
 
     class ScpiOperation(Enum):
         WRITE = "WRITE"
         QUERY = "QUERY"
         BIG_QUERY = "BIG_QUERY"
 
-    def __init__(self, virtual_instrument={}):
-        # super().__init__(self)
-        self._label = virtual_instrument["label"]
-        self._model = virtual_instrument.get("model")
-        self._type = virtual_instrument.get("type")
-        self._address = virtual_instrument.get("address")
-        self._channel = virtual_instrument.get("channel") or 0
-        self._virtual = virtual_instrument.get("virtual") or False
-        self._virtual_port = virtual_instrument.get("virtual_port") or False
-        self._use_thread = virtual_instrument.get("use_thread") or True
-        self._idn = ""
-        self._instruments_repo = repository
-        self._lock = threading.Lock()
-
-        if self._virtual:
-            self.virtual_server_start_single()
-
-        try:
-            connection = visa_resource_manager.open_resource(self._address)
-            self.connection = cast(MessageBasedResource, connection)
-
-        except Exception as e:
-            error_msg = f"VISA Open error: {self._label} " + str(e)
-            logger.error(error_msg)
-            raise Exception(error_msg)
-
-        if not self.connection:
-            error_msg = f"no connection with instrument: {self._label}"
-            logger.debug(error_msg)
-            raise Exception(error_msg)
-
-        self.connection.read_termination = DEF_TERMINATION_NEWLINE
-        self.connection.write_termination = DEF_TERMINATION_NEWLINE
-        self.connection.chunk_size = DEF_STREAM_CHUNK_SIZE
-        self.connection.timeout = (
-            virtual_instrument.get("timeout") or DEF_VISA_TIMEOUT_SECONDS * 1000
-        )
+    def __init__(self, conf: dict):
+        # base calls self.connect() and registers the instrument in the repository
+        super().__init__(conf)
 
         if self._use_thread:
             self._q_req: queue.Queue = queue.Queue()
@@ -99,22 +50,40 @@ class Instrument:
             )
             self._thread.start()
 
-        if DEF_VERIFY_CONNECTION_AT_INIT:
-            log_msg = self._idn = self.std_idn()
-            # if DEF_SHOULD_LOG_SCPI:
-            logger.info(log_msg)
+    def connect(self) -> None:
+        if not self._address:
+            return
 
-        repository.add(self)
+        try:
+            connection = visa_resource_manager.open_resource(self._address)
+        except Exception as err:
+            error_msg = (
+                f"Failed open VISA. Instrument={self._label}, address={self._address}"
+            )
+            logger.error(error_msg)
+            raise Exception(error_msg) from err
+
+        self.connection = cast(MessageBasedResource, connection)
+        self.connection.read_termination = DEF_TERMINATION_NEWLINE
+        self.connection.write_termination = DEF_TERMINATION_NEWLINE
+        self.connection.chunk_size = DEF_STREAM_CHUNK_SIZE
+        self.connection.timeout = (
+            self._conf.get("timeout") or DEF_VISA_TIMEOUT_SECONDS * 1000
+        )
+
+        if DEF_VERIFY_CONNECTION_AT_INIT:
+            self._idn = self.std_idn()
+            logger.info(self._idn)
 
     def request(
         self,
         scpi_cmd,
         callback=None,
-        scpi_operation: Instrument.ScpiOperation | None = None,
+        scpi_operation: InstrumentScpi.ScpiOperation | None = None,
     ):
 
         if scpi_operation == None:
-            scpi_operation = Instrument.get_scpi_operation(scpi_cmd)
+            scpi_operation = InstrumentScpi.get_scpi_operation(scpi_cmd)
 
         scpi_req = (scpi_operation, scpi_cmd, callback)
 
@@ -150,15 +119,15 @@ class Instrument:
         scpi_operation, scpi_cmd, callback = scpi_req
 
         res = "OK"
-        if scpi_operation == Instrument.ScpiOperation.WRITE:
+        if scpi_operation == InstrumentScpi.ScpiOperation.WRITE:
             self.connection.read_termination = DEF_TERMINATION_NEWLINE
             self.connection.write(scpi_cmd)  # type: ignore
             log_msg = f"{self._label} -> '{scpi_cmd}']'"
-        elif scpi_operation == Instrument.ScpiOperation.QUERY:
+        elif scpi_operation == InstrumentScpi.ScpiOperation.QUERY:
             self.connection.read_termination = DEF_TERMINATION_NEWLINE
             res = self.connection.query(scpi_cmd)
             log_msg = f"{self._label} -> '{scpi_cmd}' -> '{res}]'"
-        elif scpi_operation == Instrument.ScpiOperation.BIG_QUERY:
+        elif scpi_operation == InstrumentScpi.ScpiOperation.BIG_QUERY:
 
             bin_filepath = self._scpi_query_v1(scpi_req)
             log_msg = f"{self._label}\t{scpi_cmd}\t{str(bin_filepath)}"
@@ -275,7 +244,7 @@ class Instrument:
         # logger.info(value)
 
     def std_request_q(self, scpi_cmd, callback=None):
-        scpi_operation = Instrument.get_scpi_operation(scpi_cmd)
+        scpi_operation = InstrumentScpi.get_scpi_operation(scpi_cmd)
         scpi_req = (scpi_operation, scpi_cmd, callback)
         self._q_req.put(scpi_req)
         return None
@@ -326,26 +295,13 @@ class Instrument:
         # logger.info(f"{self._label} reset completed")
         return res
 
-    def virtual_server_start_single(self) -> None:
-
-        def start_virtual_instrument() -> None:
-            from instrument.virtual.virtual_instrument_factory import (
-                virtual_instrument_factory,
-            )
-
-            virtual_instrument = virtual_instrument_factory(self)
-            v_server.start_server(virtual_instrument)
-            pass
-
-        thread = Utils.thread_define(f"Virtual_{self._label}", start_virtual_instrument)
-        thread.start()
-
-    def close(self):
-        self.connection.close()
+    def close(self) -> None:
+        if self.connection is not None:
+            self.connection.close()
 
     # TODO verify if needed: virtual_server_start_many
     @staticmethod
-    def virtual_server_start_many(instruments: List[Instrument]) -> None:
+    def virtual_server_start_many(instruments: List[InstrumentScpi]) -> None:
         """
         Iterate over a list of instruments and start a thread for each virtual instrument.
 
@@ -353,7 +309,7 @@ class Instrument:
             instruments (List[Instrument]): The list of instruments.
         """
 
-        def start_thread(instrument: Instrument) -> None:
+        def start_thread(instrument: InstrumentScpi) -> None:
             if instrument._virtual:
                 thread = Utils.thread_define(
                     f"Virtual_{instrument._label}",
@@ -368,7 +324,7 @@ class Instrument:
             # Handle non-virtual instruments as needed
             # print(f"Non-virtual instrument: {instrument.instrument_type}")
 
-        def start_virtual_instrument(instrument: Instrument) -> None:
+        def start_virtual_instrument(instrument: InstrumentScpi) -> None:
             # runpy.run_module(f"{instrument.instrument_type}")
             pass
 
@@ -376,38 +332,10 @@ class Instrument:
             start_thread(instrument)
 
     @staticmethod
-    def aux_std_call_method_on_many(method_ref, instances):
-        functions = Instrument.aux_std_get_func_refs_on_many(method_ref, instances)
-        for func in functions:
-            func()
-
-    @staticmethod
-    def aux_std_get_func_refs_on_many(method_ref, instances):
-
-        if isinstance(method_ref, str):
-            func_name = method_ref
-
-        elif isinstance(method_ref, (types.FunctionType, types.MethodType)):
-            func_name = method_ref.__name__
-
-        else:
-            raise TypeError(
-                f"Unsupported type: {type(method_ref).__name__}. "
-                "Expected str or method/function."
-            )
-
-        refs = []
-        for instance in instances:
-            method = getattr(instance, func_name)
-            refs.append(method)
-
-        return refs
-
-    @staticmethod
     def aux_init_config(label, model, address):
 
         try:
-            model = Instrument.Models(model)
+            model = InstrumentScpi.Models(model)
             # except ValueError:
             # raise ValueError(f"Invalid step value: {step}")
         except Exception:
@@ -417,12 +345,12 @@ class Instrument:
         # raise TypeError(f"Expected Steps or str, got {type(step)}")
 
         model_to_type_map = {
-            Instrument.Models.DMM_MODEL_34401: InstrumentType.DMM,
-            Instrument.Models.DMM_MODEL_K2000: InstrumentType.DMM,
-            Instrument.Models.DMM_MODEL_K2100: InstrumentType.DMM,
-            Instrument.Models.DMM_MODEL_K2100: InstrumentType.DMM,
-            Instrument.Models.DMM_MODEL_OTHER: InstrumentType.DMM,
-            Instrument.Models.POWER_SUPPLY_MODEL_OTHER: InstrumentType.POWER,
+            InstrumentScpi.Models.DMM_MODEL_34401: InstrumentType.DMM,
+            InstrumentScpi.Models.DMM_MODEL_K2000: InstrumentType.DMM,
+            InstrumentScpi.Models.DMM_MODEL_K2100: InstrumentType.DMM,
+            InstrumentScpi.Models.DMM_MODEL_K2100: InstrumentType.DMM,
+            InstrumentScpi.Models.DMM_MODEL_OTHER: InstrumentType.DMM,
+            InstrumentScpi.Models.POWER_SUPPLY_MODEL_OTHER: InstrumentType.POWER,
         }
 
         instrument_type = model_to_type_map[model].value
@@ -435,31 +363,16 @@ class Instrument:
         }
 
     @staticmethod
-    def get_by_label(label=""):
-        existing_instrument = repository.get_by_label(label)
-        if not existing_instrument:
-            raise Exception(f"instrument labeled: {label} not in repository")
-        return existing_instrument
-
-    @staticmethod
-    def get_by_labels(labels=[]):
-        instances = []
-        for label in labels:
-            instance = Instrument.get_by_label(label)
-            instances.append(instance)
-        return instances
-
-    @staticmethod
-    def get_scpi_operation(scpi_cmd) -> Instrument.ScpiOperation:
-        is_query = Instrument.is_scpi_query(scpi_cmd)
-        is_big_query = Instrument.is_scpi_big_query(scpi_cmd)
+    def get_scpi_operation(scpi_cmd) -> InstrumentScpi.ScpiOperation:
+        is_query = InstrumentScpi.is_scpi_query(scpi_cmd)
+        is_big_query = InstrumentScpi.is_scpi_big_query(scpi_cmd)
 
         # if is_big_query:
         #     return Instrument.ScpiOperation.BIG_QUERY
         if is_query:
-            return Instrument.ScpiOperation.QUERY
+            return InstrumentScpi.ScpiOperation.QUERY
         else:
-            return Instrument.ScpiOperation.WRITE
+            return InstrumentScpi.ScpiOperation.WRITE
 
     @staticmethod
     def is_scpi_query(cmd: str) -> bool:

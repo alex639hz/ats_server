@@ -9,7 +9,7 @@ from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
 from project.project import Project
-from instrument.types.instrument_scope import Scope
+from instrument.types.scope import Scope
 from instrument.types.serial_instrument import InstrumentSerial
 
 logger = logging.getLogger("[user]")

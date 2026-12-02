@@ -17,8 +17,8 @@ from ats_engine.utils import Utils
 
 from project.conf import project_path
 from instrument.instrument_repo import repository
-from instrument.types.instrument_power_supply import PowerSupply
-from instrument.types.instrument_dmm import Dmm
+from instrument.types.power import PowerSupply
+from instrument.types.dmm import Dmm
 
 from lib.validation_session import DEF_PASS, ValidationSession
 

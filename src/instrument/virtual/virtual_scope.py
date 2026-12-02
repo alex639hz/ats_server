@@ -1,9 +1,8 @@
 import math
 import time
-from instrument.instrument import Instrument
 import logging
 
-from instrument.virtual.virtual_base import VirtualInstrumentBase
+from instrument.virtual.virtual_scpi import VirtualInstrumentScpi
 
 logger = logging.getLogger("[virtual_scope]")
 
@@ -11,10 +10,12 @@ DEF_DEMO_SAMPLES_COUNT = 10000
 DEF_DEMO_SLEEP_SECONDS = 1
 
 
-class VirtualScope(VirtualInstrumentBase):
-    def __init__(self, instrument: Instrument):
+class VirtualScope(VirtualInstrumentScpi):
+
+    idn = "V-SCOPE,MODEL-1,1.0"
+
+    def __init__(self, instrument):
         super().__init__(instrument)
-        self.idn = "V-SCOPE,MODEL-1,1.0"
         self.wave_points = DEF_DEMO_SAMPLES_COUNT
         self.wave_form = "BYTE"
         self.wave_mode = "NORM"
@@ -22,14 +23,11 @@ class VirtualScope(VirtualInstrumentBase):
         self.pder = "+1"
         self._esr_ready_at: float | None = None
 
-    def handle_command(self, cmd: str) -> bytes | None:
+    def handle_scpi(self, cmd: str) -> bytes | None:
         cmd = cmd.strip()
         cmd_u = cmd.upper()
         # ---- Standard Commands ----
-        if cmd_u == "*IDN?":
-            return (self.idn + "\n").encode()
-
-        elif cmd_u == "*RST":
+        if cmd_u == "*RST":
             self.__init__(self._instrument)
             return b"\n"
 

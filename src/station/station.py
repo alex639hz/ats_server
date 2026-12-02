@@ -9,11 +9,12 @@ from ats_engine.procedure import Procedure
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
-from instrument.instrument_type import InstrumentType
+from instrument.instrument_types import InstrumentType
 from project.base_project import BaseProject
 from dut.dut_a.dut_a import DutA
 from instrument.instrument_repo import repository
-from instrument.types.instrument_power_supply import PowerSupply
+from instrument.types.power import PowerSupply
+from project.conf import DEF_PATH_CONF_INSTRUMENTS, DEF_PATH_CONF_STATION
 
 logger = logging.getLogger("[station]")
 
@@ -22,9 +23,11 @@ class Station:
     def __init__(self, config: dict | None = None, config_path: str | None = None):
 
         self.config: dict = {}
-        repository.initialize_with_json(
-            "C:/Users/lab_ccd01/Desktop/ats/ats_server/configs/instruments.json"
-        )
+
+        repository.initialize_with_json(DEF_PATH_CONF_INSTRUMENTS)
+
+        if config_path is None:
+            config_path = str(DEF_PATH_CONF_STATION)
 
         if config_path is not None:
             with open(config_path, "r", encoding="utf-8") as f:
@@ -42,6 +45,8 @@ class Station:
 
             # logger.info(f"Station config loaded from '{config_path}'")
 
+        pass
+
     def power_on(self):
         stack = repository.stack_by_type(InstrumentType.POWER)
         [ps.power_on() for ps in stack if isinstance(ps, PowerSupply)]
@@ -53,10 +58,13 @@ class Station:
         return self
 
     def list_power_sources(self):
-        return repository.get_labels_by_type(InstrumentType.POWER)
+        stack = repository.stack_by_type(InstrumentType.POWER)
+        results = stack.get_labels()
+        return results
 
-    def power_list_connected(self):
-        pass
+    def get_thermal_instrument(self):
+        stack = repository.stack_by_type(InstrumentType.THERMAL)
+        return stack.get_element_by_index(0)
 
 
 station = Station()

@@ -2,7 +2,7 @@ import json
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-from instrument.instrument_type import InstrumentType
+from instrument.instrument_types import InstrumentType
 
 # from instruments.instrument_repo import repository
 
@@ -11,7 +11,7 @@ from instrument.instrument_type import InstrumentType
 # AnyInstrument = InstrumentDmm | InstrumentPowerSupply | InstrumentScope
 
 if TYPE_CHECKING:
-    from instrument.instrument import Instrument
+    from instrument.instrument_base import InstrumentBase
 
 # if TYPE_CHECKING:
 #     from engine.instruments.instrument_factory import AnyInstrument
@@ -21,18 +21,22 @@ logger = logging.getLogger(__name__)
 
 class RepoStack:
 
-    def __init__(self) -> None:
-        # instance attribute: a class-level list would be shared by every RepoStack
-        self.stack: list[Instrument] = []
+    stack: list[InstrumentBase] = []
 
-    def append(self, element: Instrument):
+    def __init__(self) -> None:
+        pass
+
+    def append(self, element: InstrumentBase):
         self.stack.append(element)
 
     def clear(self):
         self.stack.clear()
 
     def get_labels(self) -> list[str]:
-        return [instrument._label for instrument in self.stack]
+        return [instrument.get_label() for instrument in self.stack]
+
+    def get_element_by_index(self, index):
+        return self.stack[index]
 
     def __iter__(self):
         return iter(self.stack)
@@ -43,7 +47,7 @@ class RepoStack:
 
 class InstrumentRepo:
 
-    repo: dict[str, Instrument] = {}
+    repo: dict[str, InstrumentBase] = {}
     stack = RepoStack()
 
     def __init__(self):
@@ -55,15 +59,16 @@ class InstrumentRepo:
     def __len__(self):
         return len(self.repo.values())
 
-    def add(self, instrument: Instrument):
-        self.repo[instrument._label] = instrument
-
-    def get_by_label(self, label) -> Any:
-        inst = self.repo.get(label)  # type: ignore
-        return inst
+    def add(self, instrument: InstrumentBase):
+        """Called by InstrumentBase for every initialized instrument."""
+        self.repo[instrument.get_label()] = instrument
 
     def get_instrument_by_label(self, label) -> Any:
-        inst = self.get_by_label(label)
+        inst = self.repo.get(label)
+        return inst
+
+    def get_instrument_by_label_or_throw(self, label) -> Any:
+        inst = self.get_instrument_by_label(label)
 
         if inst is None:
             raise Exception(f"instrument not found: {label}")
@@ -85,7 +90,7 @@ class InstrumentRepo:
         # rebuild from scratch so repeated calls don't accumulate duplicates
         self.stack.clear()
         for inst in self.repo.values():
-            if inst._type == instrument_type.value:
+            if inst.get_type() is instrument_type:
                 self.stack.append(inst)
         return self.stack
 
@@ -95,9 +100,9 @@ class InstrumentRepo:
             self.stack.append(inst)
         return self.stack
 
-    def get_labels_by_type(self, instrument_type: InstrumentType) -> list[str]:
-        self.stack_by_type(instrument_type).get_labels()
-        return self.stack.get_labels()
+    # def get_labels_by_type(self, instrument_type: InstrumentType) -> list[str]:
+    #     self.stack_by_type(instrument_type).get_labels()
+    #     return self.stack.get_labels()
 
     def request_all_instruments_model(self):
         res = []
@@ -114,42 +119,38 @@ class InstrumentRepo:
             self.instrument_factory(instrument)
 
     @staticmethod
-    def is_instance_of_or_throw(instrument: Instrument, instance: Any) -> bool:
+    def is_instance_of_or_throw(instrument: InstrumentBase, instance: Any) -> bool:
         if not isinstance(instrument, instance):
             raise Exception(
-                f"incorrect instrument type: {instrument._label} is not an instance of {instance.__name__}"
+                f"incorrect instrument type: {instrument.get_label()} is not an instance of {instance.__name__}"
             )
         return True
 
     def instrument_factory(self, instrument={}):
+        from instrument.types.power import PowerSupply
+        from instrument.types.scope import Scope
+        from instrument.instrument_types import InstrumentType
+        from instrument.types.thermal import Thermal
 
-        # from instrument.instrument_type import InstrumentType
-        # from instrument.instrument_type import InstrumentType
-        from instrument.types.instrument_power_supply import PowerSupply
-        from instrument.types.instrument_scope import Scope
-        from instrument.instrument_type import InstrumentType
-
-        existing_instrument = repository.get_by_label(instrument["label"])
+        existing_instrument = repository.get_instrument_by_label(instrument["label"])
         if existing_instrument:
             return existing_instrument
 
         instrument_type = instrument["type"]
         if instrument_type == InstrumentType.DMM.value:
-            from instrument.types.instrument_dmm import Dmm
+            from instrument.types.dmm import Dmm
 
             new_instrument = Dmm(instrument)
         elif instrument_type == InstrumentType.POWER.value:
             new_instrument = PowerSupply(instrument)
         elif instrument_type == InstrumentType.SCOPE.value:
             new_instrument = Scope(instrument)
-        elif instrument_type == InstrumentType.THERMAL_HEAD.value:
-            # return InstrumentThermalHead(instrument)
-            pass
+        elif instrument_type == InstrumentType.THERMAL.value:
+            new_instrument = Thermal(instrument)
         else:
             raise Exception(f"Unknown instrument type: {instrument_type}")
 
-        self.add(new_instrument)
-
+        # InstrumentBase registers the new instrument in the repository
         return new_instrument
 
 

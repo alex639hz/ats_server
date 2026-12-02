@@ -2,12 +2,12 @@
 # from engine.utils import Utils
 
 # from typing import TYPE_CHECKING
-from instrument.instrument import Instrument
+from instrument.instrument_scpi import InstrumentScpi
 
 # if TYPE_CHECKING:
 
 
-class Dmm(Instrument):
+class Dmm(InstrumentScpi):
     # DEF_MODEL_K2000 = "K2000"
     # DEF_MODEL_K2100 = "K2100"
     # DEF_MODEL_34401 = "34401"

@@ -9,7 +9,7 @@ import numpy as np
 # from engine.utils import Utils
 
 # from engine.instruments.instrument import Instrument
-from instrument.instrument import Instrument
+from instrument.instrument_scpi import InstrumentScpi
 from instrument.instrument_repo import repository
 
 logger = logging.getLogger("[scope]")
@@ -36,7 +36,7 @@ class WaveformStreamError(RuntimeError):
     pass
 
 
-class Scope(Instrument):
+class Scope(InstrumentScpi):
     DEF_CHANNEL_STATE_OFF = 0
     DEF_CHANNEL_STATE_ON = 1
     _model = "N6700C"
