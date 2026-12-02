@@ -1,3 +1,4 @@
 {
-    "station_id": "pc_123"
+    "station_id": "pc_123",
+    "dut":"dut_a"
 }

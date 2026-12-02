@@ -11,7 +11,9 @@ from ats_engine.utils import Utils
 from project.project import Project
 from instrument.types.serial_instrument import InstrumentSerial
 from station.station import station
+from dut.dut_types import *
 
+# from dut.dut_a import
 logger = logging.getLogger("[user]")
 
 
@@ -23,13 +25,11 @@ class DutTest:
 
         dut_test = self.build_dut_test()
         USE_BASE_PROJECT = False
-        if USE_BASE_PROJECT:
-            final_procedure = self.project_export(dut_test)
-        else:
-            final_procedure = dut_test
+        # if USE_BASE_PROJECT:
+        #     dut_test = self.project_export(dut_test)
 
-        final_procedure.start()
-        framework.procedure_append(final_procedure)
+        dut_test.start()
+        framework.procedure_append(dut_test)
 
     def build_dut_test(self):
         dut_flow_build = ProcedureBuilder("dut_test")
@@ -73,8 +73,14 @@ class DutTest:
     def runtime_step_example(self, step_interface: StepInterface):
         procedure, args = Utils.extract_step_interface(step_interface)
         list = station.list_power_sources()
+        thermal = station.get_thermal_instrument()
+        print(thermal._label)
+        # thermal.get
         print(list)
         station.power_on()
         station.power_off()
-        station.
+
+        # set thermal state
+        # station.get_thermal_function
+
         return

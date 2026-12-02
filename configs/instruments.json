@@ -3,8 +3,15 @@
         "label": "scope",
         "type": "SCOPE",
         "model": "MXR208A",
-        "address": "TCPIP::127.0.0.1::5025::SOCKET",
+        "address": "TCPIP::127.0.0.1::5024::SOCKET",
         "virtual": true,
+        "virtual_port": 5024
+    },    
+    {
+        "label": "thermal_123",
+        "type": "THERMAL",
+        "model": "eldrotec",
+        "virtual": false,
         "virtual_port": 5025
     },
     {

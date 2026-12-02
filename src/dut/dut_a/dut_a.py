@@ -1,6 +1,6 @@
 import time
 
-from dut.dut_type import *
+from dut.dut_types import *
 
 
 class DutRegisterMap:
