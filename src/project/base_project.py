@@ -20,7 +20,7 @@ from instrument.instrument_repo import repository
 from instrument.types.power import PowerSupply
 from instrument.types.dmm import Dmm
 
-from lib.validation_session import DEF_PASS, ValidationSession
+from project.validation_session import DEF_PASS, ValidationSession
 
 # from project.instruments.types.instrument_scope import Scope
 # from project.presets.power_integrity import TestBuilderPowerSupply

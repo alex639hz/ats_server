@@ -26,6 +26,7 @@ class Station:
         self.config: dict = {}
 
         repository.initialize_with_json(DEF_PATH_CONF_INSTRUMENTS)
+        self.repository = repository
         self.thermal = self.get_thermal_instrument()
 
         if config_path is None:

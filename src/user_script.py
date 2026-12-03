@@ -21,7 +21,7 @@ class UserScritpt:
     user_space_example = "hello world"
 
     def __init__(self):
-        build = ProcedureBuilder("user_script_procedurez")
+        build = ProcedureBuilder("dut_test")
         build.step_call(self.runtime_thermal_set)
         build.step_call(self.runtime_thermal_wait)
         test_proc = build.generate_procedure().start()
@@ -77,11 +77,24 @@ class UserScritpt:
         procedure, args = Utils.extract_step_interface(step_interface)
 
         temprature = station.thermal_get()
-        setpoint = 5
-        sleep_seconds = 3
 
-        should_wait = temprature > setpoint
-        if should_wait:
+        counter = procedure.context.attribute_get("counter", 0)
+        counter = counter + 1
+        procedure.context.attribute_set("counter", counter)
+        msg = f"counter: {counter}"
+        sleep_seconds = 1
+        max_count = 5
+
+        if counter < max_count:
             procedure.nextstate_sleep_and_repeat(sleep_seconds)
+        else:
+            msg = f"completed: {counter}"
+            procedure.nextstate_exit()
 
-        return f"Wait thermal"
+        return msg
+
+    def runtime_read_scope(self, step_interface: StepInterface):
+        procedure, args = Utils.extract_step_interface(step_interface)
+        scope: Scope = station.repository.get_instrument_by_label("scope")
+        scope.setup()
+        scope.get_waveform_auto()

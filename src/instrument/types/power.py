@@ -5,7 +5,7 @@ from ats_engine.utils import Utils
 from instrument.instrument_scpi import InstrumentScpi
 from instrument.instrument_repo import repository
 
-logger = logging.getLogger("instrument_power")
+logger = logging.getLogger("[inst_power]")
 
 
 OUTPUT_ON = True

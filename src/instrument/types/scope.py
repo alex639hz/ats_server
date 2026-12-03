@@ -50,7 +50,7 @@ class Scope(InstrumentScpi):
     def __init__(self, instrument):
         super().__init__(instrument)
 
-    def get_waveform_auto(self, callback):
+    def get_waveform_auto(self, callback=None):
 
         points = 0
 
