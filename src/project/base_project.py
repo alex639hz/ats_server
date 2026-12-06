@@ -15,7 +15,7 @@ from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
 
-from project.conf import project_path
+from project.conf import DEF_PATH_CONF_TEST_CASES
 from instrument.instrument_repo import repository
 from instrument.types.power import PowerSupply
 from instrument.types.dmm import Dmm
@@ -32,20 +32,20 @@ logger = logging.getLogger("[user]")
 
 
 class BaseProject:
-    def __init__(self, config):
+    def __init__(self, config={}):
         self.config = config
 
-    def base_flow_export(self, project_procedure: Procedure):
-        base_flow_build = ProcedureBuilder("beta")
-        base_flow_build.step_call(self.runtime_create_session)
-        base_flow_build.step_call(self.runtime_create_test)
-        ENABLE_DUT_TEST = False
+    def export(self, procedure: Procedure, append_to_engine=False):
+        build = ProcedureBuilder("base_project")
+        build.step_call(self.runtime_create_session)
+        build.step_call(self.runtime_create_test)
+        ENABLE_DUT_TEST = True
         if ENABLE_DUT_TEST:
-            base_flow_build.insert_procedure(project_procedure)
-        base_flow_build.step_call(self.runtime_update_test_result)
-        base_flow_build.step_call(self.runtime_loop_next)
-        base_flow = base_flow_build.generate_procedure()
-        return base_flow
+            build.insert_procedure(procedure)
+        build.step_call(self.runtime_update_test_result)
+        build.step_call(self.runtime_loop_next)
+        base_project_proc = build.export(append_to_engine=append_to_engine)
+        return base_project_proc
 
     def runtime_demo_init_once(self, step_interface: StepInterface):
         procedure, args = Utils.extract_step_interface(step_interface)
@@ -72,7 +72,7 @@ class BaseProject:
     def runtime_create_session(self, step_interface: StepInterface):
         procedure, args = Utils.extract_step_interface(step_interface)
         # print(project_path)
-        test_cases = Utils.read_json(project_path / "test_cases.json")
+        test_cases = Utils.read_json(DEF_PATH_CONF_TEST_CASES)
         session_init = {
             # "created_at": framework.get_time_datetime(),
             "label": procedure.label,

@@ -55,6 +55,7 @@ class Scope(InstrumentScpi):
         points = 0
 
         self.request(":WAV:DATA?", callback)
+        return "OK"
 
     def get_reg_pder(self):
         res = self.request(":PDER?")

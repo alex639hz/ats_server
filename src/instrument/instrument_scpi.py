@@ -125,7 +125,10 @@ class InstrumentScpi(InstrumentBase):
             log_msg = f"{self._label} -> '{scpi_cmd}']'"
         elif scpi_operation == InstrumentScpi.ScpiOperation.QUERY:
             self.connection.read_termination = DEF_TERMINATION_NEWLINE
-            res = self.connection.query(scpi_cmd)
+            try:
+                res = self.connection.query(scpi_cmd)
+            except Exception as err:
+                pass
             log_msg = f"{self._label} -> '{scpi_cmd}' -> '{res}]'"
         elif scpi_operation == InstrumentScpi.ScpiOperation.BIG_QUERY:
 

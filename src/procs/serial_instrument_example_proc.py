@@ -8,24 +8,19 @@ from ats_engine.framework import framework
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
-from project.project import Project
 from instrument.types.scope import Scope
 from instrument.types.serial_instrument import InstrumentSerial
 
 logger = logging.getLogger("[user]")
 
 
-class SerialExample(Project):
+class SerialExample:
 
     def __init__(self, config):
-        super().__init__(config)
 
         dut_test = self.build_dut_test()
-        USE_BASE_PROJECT = False
-        if USE_BASE_PROJECT:
-            final_procedure = self.project_export(dut_test)
-        else:
-            final_procedure = dut_test
+
+        final_procedure = dut_test
 
         final_procedure.start()
         framework.procedure_append(final_procedure)

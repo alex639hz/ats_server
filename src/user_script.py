@@ -7,9 +7,9 @@ from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
 from instrument.types.thermal import Thermal
-from project.project import Project
 from instrument.types.serial_instrument import InstrumentSerial
-from station import station
+from project.base_project import BaseProject
+from project.station import station
 from dut.dut_types import *
 
 # from dut.dut_a import
@@ -21,12 +21,22 @@ class UserScritpt:
     user_space_example = "hello world"
 
     def __init__(self):
+        dut_test = self.export()
+        SHOULD_USE_BASE_PROJECT = True
+        if SHOULD_USE_BASE_PROJECT:
+            base_project = BaseProject({})
+            dut_test = base_project.export(dut_test)
+
+        framework.procedure_append(dut_test)
+
+    def export(self):
         build = ProcedureBuilder("dut_test")
         build.step_call(self.runtime_thermal_set)
         build.step_call(self.runtime_thermal_wait)
-        test_proc = build.generate_procedure().start()
-        self.test_proc = test_proc
-        framework.procedure_append(test_proc)
+        build.step_call(self.runtime_read_scope)
+        build.step_call(self.runtime_dut_test)
+        dut_test_proc = build.export(append_to_engine=False)
+        return dut_test_proc
 
     def runtime_visa(self, step_interface: StepInterface):
         procedure, args = Utils.extract_step_interface(step_interface)
@@ -63,15 +73,13 @@ class UserScritpt:
 
     def runtime_thermal_set(self, step_interface: StepInterface):
         procedure, args = Utils.extract_step_interface(step_interface)
-        list = station.list_power_sources()
-        thermal = station.get_thermal_instrument()
-        print(thermal._label)
-        print(list)
+        power_supplies_list = station.list_power_sources()
+        thermal_device = station.get_thermal_instrument()
         station.power_on()
         station.power_off()
         station.thermal_setpoint(45.5)
         station.thermal_start()
-        return f"thermal is set"
+        return f"thermal is set LIST:{power_supplies_list}, thermal_device:{thermal_device.get_label()}"
 
     def runtime_thermal_wait(self, step_interface: StepInterface):
         procedure, args = Utils.extract_step_interface(step_interface)
@@ -89,7 +97,7 @@ class UserScritpt:
             procedure.nextstate_sleep_and_repeat(sleep_seconds)
         else:
             msg = f"completed: {counter}"
-            procedure.nextstate_exit()
+            # procedure.nextstate_exit()
 
         return msg
 

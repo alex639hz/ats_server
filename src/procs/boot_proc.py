@@ -36,8 +36,8 @@ def runtime_create_session(step_interface: StepInterface):
         return f"session_id: {session.id}"
 
 
-def export_procedure() -> Procedure:
+def export_boot_procedure():
     builder = ProcedureBuilder("boot")
     builder.step_call(runtime_boot_is_alive)
     builder.step_call(runtime_create_session)
-    return builder.generate_procedure().start()
+    builder.export()
