@@ -11,8 +11,8 @@ DEF_FAIL = not DEF_PASS
 class ValidationSession:
 
     def __init__(self, session: dict, init_db: bool = True):
-        self.cases = session["cases"]
-        self.label = session["label"]
+        self.name = session["session_name"]
+        self.cases = session["test_cases"]
         self.index = 0
         self.results = []
         # self.results_status = False
@@ -21,7 +21,7 @@ class ValidationSession:
         self.created_at = framework.get_time_datetime()
         self.status: bool
         session_db = {
-            "label": self.label,
+            "label": self.name,
             "cases": self.cases,
             "created_at": self.created_at,
         }
@@ -40,6 +40,16 @@ class ValidationSession:
         self.test_id = res.inserted_id
         self.test = test
         pass
+
+    def save_test_result(self, test_result):
+        """save test_result into the test document referred by self.test_id"""
+        update = {
+            "result": test_result,
+            "updated_at": framework.get_time_datetime(),
+        }
+        res = self.db.update_one(DEF_DB_COL_TEST, {"_id": self.test_id}, update)
+        self.test.update(update)
+        return res
 
     def test_set_pass(self):
         self.test_update_result(DEF_PASS)

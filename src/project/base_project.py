@@ -15,7 +15,7 @@ from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface
 from ats_engine.utils import Utils
 
-from project.conf import DEF_PATH_CONF_TEST_CASES
+from project.conf import DEF_PATH_CONF_SESSION
 from instrument.instrument_repo import repository
 from instrument.types.power import PowerSupply
 from instrument.types.dmm import Dmm
@@ -44,7 +44,7 @@ class BaseProject:
             build.insert_procedure(procedure)
         build.step_call(self.runtime_update_test_result)
         build.step_call(self.runtime_loop_next)
-        base_project_proc = build.export(append_to_engine=append_to_engine)
+        base_project_proc = build.export(append=append_to_engine)
         return base_project_proc
 
     def runtime_demo_init_once(self, step_interface: StepInterface):
@@ -72,13 +72,8 @@ class BaseProject:
     def runtime_create_session(self, step_interface: StepInterface):
         procedure, args = Utils.extract_step_interface(step_interface)
         # print(project_path)
-        test_cases = Utils.read_json(DEF_PATH_CONF_TEST_CASES)
-        session_init = {
-            # "created_at": framework.get_time_datetime(),
-            "label": procedure.label,
-            "cases": test_cases,
-        }
-        session = ValidationSession(session_init)
+        session_conf = Utils.read_json(DEF_PATH_CONF_SESSION)
+        session = ValidationSession(session_conf)
         procedure.context.attribute_set("session", session)
         return f"session_id: {session.id}"
 
@@ -86,7 +81,7 @@ class BaseProject:
         procedure, args = Utils.extract_step_interface(step_interface)
         session: ValidationSession = procedure.context.attribute_get("session")
         session.load_test()
-        return f"OK load_test index: {session.index}"
+        return f"load_test index: {session.index}"
 
     def runtime_update_test_result(self, step_interface: StepInterface):
         procedure, args = Utils.extract_step_interface(step_interface)
