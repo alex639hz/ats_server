@@ -6,19 +6,21 @@ from pathlib import Path
 from ats_engine.constants import DEF_DB_COL_RUNTIME
 from ats_engine.procedure import Procedure
 from ats_engine.procedure_builder import ProcedureBuilder
-from ats_engine.types import StepInterface
+from ats_engine.types import StepInterface, extract_step_interface
 from ats_engine.utils import Utils
 from ats_engine.db import database
 
+from project.conf import DEF_PATH_CONF_STATION
+
 PROCEDURE_LABEL = "heartbeat"
 HEARTBEAT_SECONDS = 1.0
-config_path = Path("C:/Users/lab_ccd01/Desktop/ats/ats_server/configs/station.json")
+config_path = DEF_PATH_CONF_STATION
 config = Utils.read_json(config_path)
 station_id = config["station_id"]
 
 
 def runtime_heartbeat(step_interface: StepInterface):
-    procedure, _ = Utils.extract_step_interface(step_interface)
+    procedure, _ = extract_step_interface(step_interface)
     count = procedure.context.attribute_get("alive_count", 0) + 1
     procedure.context.attribute_set("alive_count", count)
 

@@ -14,7 +14,7 @@ class ValidationSession:
         self.name = session["session_name"]
         self.cases = session["test_cases"]
         self.index = 0
-        self.results = []
+        self.results: list[bool] = []
         # self.results_status = False
         # self.results_payload = None
         self.db = database

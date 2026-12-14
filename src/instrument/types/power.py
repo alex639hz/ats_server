@@ -20,6 +20,7 @@ OUTPUT_OFF = False
 class PowerSupply(InstrumentScpi):
     DEF_CHANNEL_STATE_OFF = 0
     DEF_CHANNEL_STATE_ON = 1
+    SUPPORTED_MODELS = ["N6700C", "N6705C", "N6781A", "N6782A", "N6783A", "N6784A"]
     _model = "N6700C"
     _channel = 0
     _total_channels = 1

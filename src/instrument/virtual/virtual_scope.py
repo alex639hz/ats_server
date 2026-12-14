@@ -28,7 +28,7 @@ class VirtualScope(VirtualInstrumentScpi):
         cmd_u = cmd.upper()
         # ---- Standard Commands ----
         if cmd_u == "*RST":
-            self.__init__(self._instrument)
+            VirtualScope.__init__(self, self._instrument)
             return b"\n"
 
         elif cmd_u == ":MEAS:VRMS? CHAN1":

@@ -1,5 +1,6 @@
 """Author: Alex Zvuluny | Email: alex.639hz@gmail.com"""
 
+from datetime import datetime
 import logging
 
 # from engine import utils
@@ -12,9 +13,10 @@ from ats_engine.procedure_builder import ProcedureBuilder
 # from engine.constants import *
 
 # from instruments.instrument import Instrument
-from ats_engine.types import StepInterface
+from ats_engine.types import StepInterface, extract_step_interface
 from ats_engine.utils import Utils
 
+from project.station import station
 from project.conf import DEF_PATH_CONF_SESSION
 from instrument.instrument_repo import repository
 from instrument.types.power import PowerSupply
@@ -48,14 +50,14 @@ class BaseProject:
         return base_project_proc
 
     def runtime_demo_init_once(self, step_interface: StepInterface):
-        procedure, args = Utils.extract_step_interface(step_interface)
+        procedure, args = extract_step_interface(step_interface)
         step_label = procedure.get_active_step().label
         procedure.nextstate_next()
         return f"runtime_demo_init_once OK"
 
     def runtime_demo_init_in_loop(self, step_interface: StepInterface):
         # return
-        procedure, args = Utils.extract_step_interface(step_interface)
+        procedure, args = extract_step_interface(step_interface)
         step_label = procedure.get_active_step().label
         # procedure.nextstate_wait_and_repeat(5)
         second_counter = procedure.context.attribute_get("second_counter") or 0
@@ -70,7 +72,7 @@ class BaseProject:
         return create_log(f"initialize in loop: {second_counter }", {"hello": "world"})
 
     def runtime_create_session(self, step_interface: StepInterface):
-        procedure, args = Utils.extract_step_interface(step_interface)
+        procedure, args = extract_step_interface(step_interface)
         # print(project_path)
         session_conf = Utils.read_json(DEF_PATH_CONF_SESSION)
         session = ValidationSession(session_conf)
@@ -78,13 +80,13 @@ class BaseProject:
         return f"session_id: {session.id}"
 
     def runtime_create_test(self, step_interface: StepInterface):
-        procedure, args = Utils.extract_step_interface(step_interface)
+        procedure, args = extract_step_interface(step_interface)
         session: ValidationSession = procedure.context.attribute_get("session")
         session.load_test()
         return f"load_test index: {session.index}"
 
     def runtime_update_test_result(self, step_interface: StepInterface):
-        procedure, args = Utils.extract_step_interface(step_interface)
+        procedure, args = extract_step_interface(step_interface)
         session: ValidationSession = procedure.context.attribute_get("session")
         test_case = session.get_active_case()
         if test_case["result"]:
@@ -94,7 +96,7 @@ class BaseProject:
         return DEF_OK
 
     def runtime_loop_next(self, step_interface: StepInterface):
-        procedure, args = Utils.extract_step_interface(step_interface)
+        procedure, args = extract_step_interface(step_interface)
         session: ValidationSession = procedure.context.attribute_get("session")
         session.session_update_result()
         completed = not session.increase_index()
@@ -117,7 +119,7 @@ class BaseProject:
         ps.setup()
 
     def runtime_verify_hw(self, step_interface: StepInterface):
-        procedure, args = Utils.extract_step_interface(step_interface)
+        procedure, args = extract_step_interface(step_interface)
 
         # def setup_dut():
         #     self.dut.register_write(self.dut.REG1, self.dut.REG1_SETUP_C)
@@ -134,7 +136,7 @@ class BaseProject:
     def get_thermal(self, degrees, label: str) -> Procedure:
 
         def thermal_read(step_interface: StepInterface):
-            procedure, args = Utils.extract_step_interface(step_interface)
+            procedure, args = extract_step_interface(step_interface)
 
             thermal_counter = procedure.context.attribute_get("thermal_counter") or 0
             thermal_counter += 1
@@ -163,3 +165,51 @@ class BaseProject:
             framework.procedure_append(recorder_procedure)
 
         return recorder_procedure
+
+    def runtime_thermal_set(self, step_interface: StepInterface):
+        procedure, args = extract_step_interface(step_interface)
+        setpoint = args["setpoint"]
+        power_supplies_list = station.list_power_sources()
+        thermal_device = station.get_thermal_instrument()
+        station.power_on()
+        station.power_off()
+        station.thermal_setpoint(setpoint)
+        station.thermal_start()
+        return f"thermal list:{power_supplies_list}, thermal_device:{thermal_device.get_label()}"
+
+    def runtime_thermal_wait_for_setpoint(self, step_interface: StepInterface):
+        procedure, args = extract_step_interface(step_interface)
+        timeou_seconds = args["timeout_seconds"]
+
+        # TODO fetch setpoint from thermal device
+        setpoint = 12.34
+
+        measure = station.thermal_get()
+
+        thermal_array: list = procedure.context.attribute_get("thermal_array", [])
+
+        now = framework.get_time_datetime()
+        first_run = not len(thermal_array)
+        if first_run:
+            procedure.context.attribute_set("start_at", now)
+
+        start_at: datetime = procedure.context.attribute_get("start_at", None)
+        delta_t = now - start_at
+
+        thermal_array.append(measure)
+
+        procedure.context.attribute_set("thermal_array", thermal_array)
+
+        SIMULATED = True
+        if SIMULATED:
+            delta_t = len(thermal_array)
+        else:
+            delta_t = delta_t.total_seconds()
+
+        if delta_t > timeou_seconds:
+            procedure.nextstate_exit()
+            return "failed set thermal"
+
+        procedure.nextstate_sleep_and_repeat(1)
+
+        return f"seconds for thermal... {delta_t:.1f}"

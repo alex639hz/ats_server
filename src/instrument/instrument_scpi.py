@@ -31,7 +31,7 @@ visa_resource_manager = pyvisa.ResourceManager()
 class InstrumentScpi(InstrumentBase):
     """Instrument controlled with SCPI commands over VISA."""
 
-    connection: MessageBasedResource = None
+    connection: MessageBasedResource = None  # type: ignore[assignment]
 
     class ScpiOperation(Enum):
         WRITE = "WRITE"
@@ -225,7 +225,7 @@ class InstrumentScpi(InstrumentBase):
         # --- Read payload length ---
         length_bytes = self.connection.read_bytes(n_digits)
         total_len = int(length_bytes.decode("ascii"))
-        data_list = []
+        data_list: list[np.int8] = []
         # --- Stream payload ---
         remaining = total_len
 

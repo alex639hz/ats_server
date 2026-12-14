@@ -1,18 +1,20 @@
 """Author: Alex Zvuluny | Email: alex.639hz@gmail.com"""
 
+from ats_engine.framework import framework
 from server.instrument_api import routerInstrument
 from project.mongo_log import start_mongo_log
-from user_script import UserScritpt
-from ats_engine.framework import framework
+from procs.usr.usb_tx_10ghz import ExampleUsbTx10Ghz
 from procs.boot_proc import export_boot_procedure
 
-start_mongo_log()
+LOG_MONGO_ENABLE = False
+if LOG_MONGO_ENABLE:
+    start_mongo_log()
 
 framework.api_router_add(routerInstrument)
 
-boot_proc = export_boot_procedure()
+export_boot_procedure()
 
-UserScritpt()
+ExampleUsbTx10Ghz()
 
 try:
 
