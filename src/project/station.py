@@ -29,11 +29,9 @@ class Station:
 
         self.config: dict = {}
         self.project: dict = {}
-        # iv "dut_123" == 
         self.dut = DutA()
 
         repository.initialize_with_json(DEF_PATH_CONF_INSTRUMENTS)
-        self.repository = repository
         self.thermal = self.get_thermal_instrument()
 
         if config_path is None:

@@ -15,10 +15,10 @@ from ats_engine.framework import framework
 
 logger = logging.getLogger("[station_api]")
 
-station = APIRouter(prefix="/station", tags=["station"])
+station_api = APIRouter(prefix="/station", tags=["station"])
 
 
-@station.get("")
+@station_api.get("")
 def instrument_list():
 
     try:
@@ -30,7 +30,7 @@ def instrument_list():
         raise HTTPException(status_code=500, detail="instruments.json not readable")
 
 
-@station.get("/on")
+@station_api.get("/on")
 def instrument_list_test():
     # read on every request, so edits to the file show without a restart
     try:
