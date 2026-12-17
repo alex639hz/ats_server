@@ -2,7 +2,6 @@
 
 import logging
 
-from ats_engine.framework import framework
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface, extract_step_interface
 
@@ -18,19 +17,10 @@ USE_CORNER = False
 
 class ExampleUsbTx10Ghz:
 
-    user_space_example = "hello world"
-
-    def __init__(self):
-
-        if USE_CORNER:
-            dut_test = self.export_for_corner()
-        else:
-            dut_test = self.export()
-
-        framework.procedure_append(dut_test)
+    proc_title = "dut_test"
 
     def export(self):
-        build = ProcedureBuilder("dut_test")
+        build = ProcedureBuilder(self.proc_title)
 
         build.step_call(self.runtime_dut_activate)
         build.step_call(self.runtime_read_scope)

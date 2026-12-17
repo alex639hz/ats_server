@@ -11,9 +11,9 @@ from project.validation_session import ValidationSession
 
 def runtime_boot_is_alive(step_interface: StepInterface):
 
-    SHOULD_BOOT_HEARTBEAT = False
+    SHOULD_BOOT_HEARTBEAT = True
     if SHOULD_BOOT_HEARTBEAT:
-        from procs.is_alive_proc import export_procedure
+        from boot.is_alive_proc import export_procedure
 
         procedure = export_procedure().start()
         framework.procedure_append(procedure)
