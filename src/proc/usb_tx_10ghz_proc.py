@@ -35,22 +35,25 @@ class ExampleUsbTx10Ghz:
 
     def runtime_dut_test(self, step_interface: StepInterface):
         procedure, args = extract_step_interface(step_interface)
+
+    def runtime_dut_test_example(self, step_interface: StepInterface):
+        procedure, args = extract_step_interface(step_interface)
         counter = procedure.context.attribute_get("counter", 0)
         counter = counter + 1
         procedure.context.attribute_set("counter", counter)
         session = procedure.context.attribute_get("session", {})
-        msg = f"counter: {counter}"
         sleep_seconds = 3
         max_count = 5
 
         result = {"param_a": 102.5}
 
         operations = ["forever", "count"]
-        operation = operations[0]
+        operation = operations[1]
         should_repeat = (
             operation == "forever" or operation == "count" and counter < max_count
         )
 
+        msg = f"counter: {counter}"
         if should_repeat:
             procedure.nextstate_sleep_and_repeat(sleep_seconds)
         else:

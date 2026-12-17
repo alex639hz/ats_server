@@ -2,7 +2,7 @@
 
 from ats_engine.framework import framework
 from server.instrument_api import routerInstrument
-from server.station_api import station as routerStation
+from server.station_api import station_api as routerStation
 from project.mongo_log import start_mongo_log
 from proc.usb_tx_10ghz_proc import ExampleUsbTx10Ghz
 from boot.boot_proc import export_boot_procedure
@@ -12,6 +12,7 @@ if LOG_MONGO_ENABLE:
     start_mongo_log()
 
 framework.api_router_add(routerInstrument)
+framework.api_router_add(routerStation)
 
 export_boot_procedure()
 

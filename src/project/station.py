@@ -32,6 +32,7 @@ class Station:
         self.dut = DutA()
 
         repository.initialize_with_json(DEF_PATH_CONF_INSTRUMENTS)
+        self.repository = repository  # for external use ie. station.repository.get_instrument_by_label("scope")
         self.thermal = self.get_thermal_instrument()
 
         if config_path is None:
@@ -98,7 +99,6 @@ class Station:
 
     def thermal_get(self):
         return self.thermal.get_temperature()
-
 
 
 station = Station()

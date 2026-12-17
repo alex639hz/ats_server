@@ -1,0 +1,24 @@
+[
+    {
+        "station": "station-01",
+        "project": "Project A",
+        "board": "BRD-A0-01",
+        "dut": "DUT-A-001",
+        "test": "pcie_rx_margin",
+        "test_name": "PCIe RX margin",
+        "port": "port0",
+        "lane": "lane0",
+        "corner": null
+    },
+    {
+        "station": "station-01",
+        "project": "Project A",
+        "board": "BRD-A0-01",
+        "dut": "DUT-A-001",
+        "test": "pcie_rx_margin",
+        "test_name": "PCIe RX margin",
+        "port": "port0",
+        "lane": "lane1",
+        "corner": null
+    }
+]
