@@ -146,7 +146,7 @@ class BaseProject:
             if thermal_counter > 3 and not RUN_FOREVER:
                 procedure.context.attribute_set("status", "completed")
                 procedure.stop()
-                framework.procedure_delete(procedure)
+                framework.request_procedure_delete(procedure)
                 return
 
             procedure.context.attribute_set("status", "in_process")
@@ -162,7 +162,7 @@ class BaseProject:
             recorder_procedure.start()
         SHOULD_APPEND = True
         if SHOULD_APPEND:
-            framework.procedure_append(recorder_procedure)
+            framework.request_procedure_append(recorder_procedure)
 
         return recorder_procedure
 
