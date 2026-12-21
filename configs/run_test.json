@@ -4,21 +4,119 @@
         "project": "Project A",
         "board": "BRD-A0-01",
         "dut": "DUT-A-001",
-        "test": "pcie_rx_margin",
-        "test_name": "PCIe RX margin",
+        "test": "usb_tx_eye",
+        "test_name": "USB TX eye",
         "port": "port0",
         "lane": "lane0",
-        "corner": null
+        "corner": {
+            "name": "corner1",
+            "voltage": 0.9,
+            "temperature": 25
+        }
     },
     {
         "station": "station-01",
         "project": "Project A",
         "board": "BRD-A0-01",
         "dut": "DUT-A-001",
-        "test": "pcie_rx_margin",
-        "test_name": "PCIe RX margin",
+        "test": "usb_tx_eye",
+        "test_name": "USB TX eye",
+        "port": "port0",
+        "lane": "lane0",
+        "corner": {
+            "name": "corner2",
+            "voltage": 0.95,
+            "temperature": 85
+        }
+    },
+    {
+        "station": "station-01",
+        "project": "Project A",
+        "board": "BRD-A0-01",
+        "dut": "DUT-A-001",
+        "test": "usb_tx_eye",
+        "test_name": "USB TX eye",
         "port": "port0",
         "lane": "lane1",
-        "corner": null
+        "corner": {
+            "name": "corner1",
+            "voltage": 0.9,
+            "temperature": 25
+        }
+    },
+    {
+        "station": "station-01",
+        "project": "Project A",
+        "board": "BRD-A0-01",
+        "dut": "DUT-A-001",
+        "test": "usb_tx_eye",
+        "test_name": "USB TX eye",
+        "port": "port0",
+        "lane": "lane1",
+        "corner": {
+            "name": "corner2",
+            "voltage": 0.95,
+            "temperature": 85
+        }
+    },
+    {
+        "station": "station-01",
+        "project": "Project A",
+        "board": "BRD-A0-01",
+        "dut": "DUT-A-001",
+        "test": "usb_tx_eye",
+        "test_name": "USB TX eye",
+        "port": "port1",
+        "lane": "lane0",
+        "corner": {
+            "name": "corner1",
+            "voltage": 0.9,
+            "temperature": 25
+        }
+    },
+    {
+        "station": "station-01",
+        "project": "Project A",
+        "board": "BRD-A0-01",
+        "dut": "DUT-A-001",
+        "test": "usb_tx_eye",
+        "test_name": "USB TX eye",
+        "port": "port1",
+        "lane": "lane0",
+        "corner": {
+            "name": "corner2",
+            "voltage": 0.95,
+            "temperature": 85
+        }
+    },
+    {
+        "station": "station-01",
+        "project": "Project A",
+        "board": "BRD-A0-01",
+        "dut": "DUT-A-001",
+        "test": "usb_tx_eye",
+        "test_name": "USB TX eye",
+        "port": "port1",
+        "lane": "lane1",
+        "corner": {
+            "name": "corner1",
+            "voltage": 0.9,
+            "temperature": 25
+        }
+    },
+    {
+        "station": "station-01",
+        "project": "Project A",
+        "board": "BRD-A0-01",
+        "dut": "DUT-A-001",
+        "test": "usb_tx_eye",
+        "test_name": "USB TX eye",
+        "port": "port1",
+        "lane": "lane1",
+        "corner": {
+            "name": "corner2",
+            "voltage": 0.95,
+            "temperature": 85
+        }
     }
 ]

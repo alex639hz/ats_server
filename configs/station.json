@@ -1,3 +1,9 @@
 {
-    "station_id": "pc_123"
+    "station_id": "pc_123",
+    "project": {
+        "name": "banana",
+        "phase": "a11",
+        "board": "b112",
+        "unit": "un122"
+    }
 }

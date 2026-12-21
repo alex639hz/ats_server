@@ -11,7 +11,6 @@ from instrument.instrument_repo import repository
 from instrument.types.power import PowerSupply
 from project.conf import (
     DEF_PATH_CONF_INSTRUMENTS,
-    DEF_PATH_CONF_PROJECT,
     DEF_PATH_CONF_STATION,
 )
 from datetime import datetime, timezone
@@ -24,7 +23,6 @@ class Station:
         self,
         config: dict | None = None,
         config_path: str | None = None,
-        project_path: str | None = None,
     ):
 
         self.config: dict = {}
@@ -44,20 +42,16 @@ class Station:
             raise ValueError(f"Station config at '{config_path}' must be a JSON object")
         self.config.update(file_config)
 
-        if project_path is None:
-            project_path = str(DEF_PATH_CONF_PROJECT)
-
-        if project_path is not None:
-            with open(project_path, "r", encoding="utf-8") as f:
-                file_config = json.load(f)
-            if not isinstance(file_config, dict):
-                raise ValueError(f"failed: {project_path}")
-            self.project.update(file_config)
-
         if config is not None:
             if not isinstance(config, dict):
                 raise TypeError(f"config must be a dict, got {type(config).__name__}")
             self.config.update(config)
+
+        # project details live in station.json under "project"
+        project = self.config.get("project", {})
+        if not isinstance(project, dict):
+            raise ValueError(f"'project' in '{config_path}' must be a JSON object")
+        self.project.update(project)
 
         pass
 
