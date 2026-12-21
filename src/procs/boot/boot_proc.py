@@ -9,14 +9,22 @@ from project.conf import DEF_PATH_CONF
 from project.validation_session import ValidationSession
 
 
-def runtime_boot_is_alive(step_interface: StepInterface):
+def runtime_boot_validator(step_interface: StepInterface):
 
-    SHOULD_BOOT_HEARTBEAT = True
-    if SHOULD_BOOT_HEARTBEAT:
-        from boot.is_alive_proc import export_procedure
+    from procs.boot.validator_proc import (
+        export_procedure as export_procedure_validator,
+    )
 
-        procedure = export_procedure().start()
-        framework.procedure_append(procedure)
+    export_procedure_validator(set_start=True)
+
+
+def runtime_boot_heartbeat(step_interface: StepInterface):
+
+    from procs.boot.heartbeat_proc import (
+        export_procedure as export_procedure_isalive,
+    )
+
+    export_procedure_isalive()
 
 
 def runtime_create_session(step_interface: StepInterface):
@@ -37,9 +45,9 @@ def runtime_create_session(step_interface: StepInterface):
     return None
 
 
-def export_boot_procedure():
+def export_procedure(**kwargs):
     """Build the boot procedure with its steps and return the exported procedure."""
     builder = ProcedureBuilder("boot")
-    builder.step_call(runtime_boot_is_alive)
-    builder.step_call(runtime_create_session)
-    return builder.export()
+    builder.step_call(runtime_boot_heartbeat)
+    builder.step_call(runtime_boot_validator)
+    return builder.export(**kwargs)
