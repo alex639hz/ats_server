@@ -1,5 +1,6 @@
 {
     "station_id": "pc_123",
+    "location": "Lab CCD_012 Shelf_4",
     "project": {
         "name": "banana",
         "phase": "a11",
