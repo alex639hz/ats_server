@@ -16,5 +16,10 @@
     "python.testing.pytestEnabled": true,
     "python-envs.defaultEnvManager": "ms-python.python:venv",
     "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
-    "python.analysis.extraPaths": ["${workspaceFolder}/../ats_framework/src"]
+    "python.analysis.extraPaths": ["${workspaceFolder}/../ats_framework/src"],
+    "python.analysis.indexing": true,
+    "python.analysis.packageIndexDepths": [
+        { "name": "ats_engine", "depth": 4, "includeAllSymbols": true }
+    ],
+    "python.analysis.autoImportCompletions": true
 }
