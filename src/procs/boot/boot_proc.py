@@ -54,7 +54,7 @@ def runtime_create_session(step_interface: StepInterface):
 
 def export_procedure(**kwargs):
     """Build the boot procedure with its steps and return the exported procedure."""
-    SHOULD_ADD_HEARTBEAT = False
+    SHOULD_ADD_HEARTBEAT = True
     builder = ProcedureBuilder("boot")
     builder.step_call(runtime_boot_heartbeat) if SHOULD_ADD_HEARTBEAT else None
     builder.step_call(runtime_boot_validator)

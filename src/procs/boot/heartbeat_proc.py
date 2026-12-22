@@ -24,7 +24,12 @@ station_id = config["station_id"]
 def _is_validating() -> bool | str:
     """True while the validator procedure runs: the station is in processing mode."""
     try:
-        return framework.procedure_get_by_label(VALIDATOR_LABEL).is_running()
+
+        validator_procedure = framework.procedure_get_by_label(VALIDATOR_LABEL)
+        is_running = validator_procedure.is_running()
+        steps_count = len(validator_procedure.steps_get())
+
+        return is_running and steps_count > 1
     except Exception as err:
         return f"{err}"
 
@@ -34,8 +39,8 @@ def runtime_heartbeat(step_interface: StepInterface):
     count = procedure.context.attribute_get("alive_count", 0) + 1
     procedure.context.attribute_set("alive_count", count)
 
-    start_time = procedure.framework.context.attribute_get("start_time")
-    ping_time = procedure.framework.get_time_datetime()
+    start_time = framework.context.attribute_get("start_time")
+    ping_time = framework.get_time_datetime()
     is_validating = _is_validating()
     try:
         # one document per station; create it on first ping if it does not exist yet
