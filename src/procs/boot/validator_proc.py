@@ -5,10 +5,10 @@ from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface, extract_step_interface
 
 
-def runtime_validator(step_interface: StepInterface):
+def runtime_validator_idle(step_interface: StepInterface):
     procedure, _ = extract_step_interface(step_interface)
-    # procedure.nextstate_stay(sleep_seconds=1)
-    return "validating..."
+    procedure.nextstate_stay(sleep_seconds=1)
+    return "idle..."
 
 
 def runtime_replace_steps(step_interface: StepInterface):
@@ -28,6 +28,6 @@ def runtime_replace_steps(step_interface: StepInterface):
 
 def export_procedure(**kwargs):
     builder = ProcedureBuilder("validator")
-    builder.step_call(runtime_validator)
-    builder.step_call(runtime_replace_steps)
+    builder.step_call(runtime_validator_idle)
+    # builder.step_call(runtime_replace_steps)
     return builder.export(**kwargs)

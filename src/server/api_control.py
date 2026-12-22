@@ -17,7 +17,10 @@ from fastapi import APIRouter, Body, HTTPException
 
 from ats_engine.framework import framework
 from ats_engine.procedure import Procedure
+from ats_engine.procedure_builder import ProcedureBuilder
+from ats_engine.types import StepInterface, extract_step_interface
 from project.conf import DEF_PATH_CONF_NEW_TESTS, DEF_PATH_CONF_RUN_TEST
+from project.const import DEF_OK
 from project.station import station
 
 logger = logging.getLogger("[control_api]")
@@ -61,11 +64,30 @@ def load_tests(tests: list[dict[str, Any]] = Body(...)):
     return {"saved": len(tests), "path": str(DEF_PATH_CONF_RUN_TEST)}
 
 
-@control_api.post("/start/{label}")
-def procedure_start(label: str):
-    # queued to the engine thread, which applies it on its next loop
-    _procedure(label).push_start_request()
-    return {"label": label, "request": "start"}
+@control_api.post("/start-validate")
+def procedure_start():
+
+    def runtime_test_1(step_interface: StepInterface):
+        procedure, _ = extract_step_interface(step_interface)
+        # procedure.nextstate_stay(sleep_seconds=1)
+        return "testing 1"
+
+    def runtime_test_2(step_interface: StepInterface):
+        procedure, _ = extract_step_interface(step_interface)
+        procedure.nextstate_stay(sleep_seconds=1)
+        return "testing 1"
+
+    # _procedure("validator").push_start_request()
+
+    builder = ProcedureBuilder("")
+    builder.step_call(runtime_test_1)
+    builder.step_call(runtime_test_2)
+    new_proc = builder.export(append=False)
+    validator_proc = _procedure("validator")
+    validator_proc.steps_replace(new_proc.steps_get())
+    return "step replaced !!!"
+
+    # return DEF_OK
 
 
 @control_api.post("/stop/{label}")
