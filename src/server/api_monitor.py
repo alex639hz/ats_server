@@ -5,7 +5,7 @@ Routes:
     GET /station/procedures                  every procedure with its run state
     GET /station/procedures/{label}          one procedure's run state
     GET /station/procedures/{label}/context  one procedure's context
-    GET /station/validator                   true if the "validator" procedure is on (running)
+    GET /station/validator                   true if the validator procedure is on (running)
 """
 
 import json
@@ -16,6 +16,7 @@ from fastapi import APIRouter, HTTPException
 
 from ats_engine.framework import framework
 from ats_engine.procedure import Procedure
+from project.const import VALIDATOR_LABEL
 
 logger = logging.getLogger("[monitor_api]")
 
@@ -70,5 +71,5 @@ def procedure_context(label: str):
 
 @monitor_api.get("/validator")
 def validator_is_on() -> bool:
-    """Return true when the "validator" procedure is running, false when it is off."""
-    return get_procedure_or_except("validator").is_running()
+    """Return true when the validator procedure is running, false when it is off."""
+    return get_procedure_or_except(VALIDATOR_LABEL).is_running()

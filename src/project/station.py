@@ -10,8 +10,8 @@ from dut.dut_a.dut_a import DutA
 from instrument.instrument_repo import repository
 from instrument.types.power import PowerSupply
 from project.conf import (
-    DEF_PATH_CONF_INSTRUMENTS,
-    DEF_PATH_CONF_STATION,
+    PATH_INSTRUMENTS,
+    PATH_STATION,
 )
 from datetime import datetime, timezone
 
@@ -29,12 +29,12 @@ class Station:
         self.project: dict = {}
         self.dut = DutA()
 
-        repository.initialize_with_json(DEF_PATH_CONF_INSTRUMENTS)
+        repository.initialize_with_json(PATH_INSTRUMENTS)
         self.repository = repository  # for external use ie. station.repository.get_instrument_by_label("scope")
         self.thermal = self.get_thermal_instrument()
 
         if config_path is None:
-            config_path = str(DEF_PATH_CONF_STATION)
+            config_path = str(PATH_STATION)
 
         with open(config_path, "r", encoding="utf-8") as f:
             file_config = json.load(f)
@@ -78,9 +78,7 @@ class Station:
         for instrument in repository:
             if isinstance(instrument, Thermal):
                 return instrument
-        raise RuntimeError(
-            f"no thermal instrument defined in '{DEF_PATH_CONF_INSTRUMENTS}'"
-        )
+        raise RuntimeError(f"no thermal instrument defined in '{PATH_INSTRUMENTS}'")
 
     def thermal_start(self):
         self.thermal.start()

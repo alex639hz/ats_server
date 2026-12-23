@@ -11,12 +11,13 @@ from ats_engine.utils import Utils
 from ats_engine.db import database
 from ats_engine.framework import framework
 
-from project.conf import DEF_PATH_CONF_STATION
+from project.conf import PATH_STATION
+from project.const import VALIDATOR_LABEL
 
 PROCEDURE_LABEL = "heartbeat"
 HEARTBEAT_SECONDS = 1.0
-VALIDATOR_LABEL = "validator"
-config_path = DEF_PATH_CONF_STATION
+
+config_path = PATH_STATION
 config = Utils.read_json(config_path)
 station_id = config["station_id"]
 

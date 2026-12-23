@@ -10,7 +10,7 @@ from logging.handlers import QueueHandler, QueueListener
 from bson.errors import BSONError
 from ats_engine.db import database
 from ats_engine.utils import Utils
-from project.conf import DEF_PATH_CONF_STATION
+from project.conf import PATH_STATION
 
 DEF_DB_COL_LOG = "log"
 RETRY_SECONDS = 30  # pause after a db failure; logs in this window are dropped
@@ -54,7 +54,7 @@ class MongoLogHandler(logging.Handler):
 
 def start_mongo_log() -> QueueListener:
     """Attach the Mongo log to the root logger, writing from its own thread."""
-    station_id = Utils.read_json(DEF_PATH_CONF_STATION)["station_id"]
+    station_id = Utils.read_json(PATH_STATION)["station_id"]
     log_queue: queue.Queue = queue.Queue()
     queue_handler = QueueHandler(log_queue)
     listener = QueueListener(log_queue, MongoLogHandler(station_id))

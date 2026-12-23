@@ -17,7 +17,7 @@ from ats_engine.types import StepInterface, extract_step_interface
 from ats_engine.utils import Utils
 
 from project.station import station
-from project.conf import DEF_PATH_CONF_SESSION
+from project.conf import PATH_SESSION
 from instrument.instrument_repo import repository
 from instrument.types.power import PowerSupply
 from instrument.types.dmm import Dmm
@@ -74,7 +74,7 @@ class BaseProject:
     def runtime_create_session(self, step_interface: StepInterface):
         procedure, args = extract_step_interface(step_interface)
         # print(project_path)
-        session_conf = Utils.read_json(DEF_PATH_CONF_SESSION)
+        session_conf = Utils.read_json(PATH_SESSION)
         session = ValidationSession(session_conf)
         procedure.context.attribute_set("session", session)
         return f"session_id: {session.id}"

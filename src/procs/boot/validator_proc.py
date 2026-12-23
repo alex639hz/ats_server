@@ -3,6 +3,7 @@
 from ats_engine.framework import framework
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface, extract_step_interface
+from project.const import VALIDATOR_LABEL
 
 
 def runtime_validator_idle(step_interface: StepInterface):
@@ -27,7 +28,7 @@ def runtime_replace_steps(step_interface: StepInterface):
 
 
 def export_procedure(**kwargs):
-    builder = ProcedureBuilder("validator")
+    builder = ProcedureBuilder(VALIDATOR_LABEL)
     builder.step_call(runtime_validator_idle)
     # builder.step_call(runtime_replace_steps)
     return builder.export(**kwargs)
