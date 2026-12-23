@@ -1,0 +1,17 @@
+[
+    {
+        "station": "station-01",
+        "project": "Project A",
+        "board": "BRD-A0-01",
+        "dut": "DUT-A-001",
+        "test": "usb_test_example_proc",
+        "test_name": "usb_test_example_proc",
+        "port": "port0",
+        "lane": "lane0",
+        "corner": {
+            "name": "corner1",
+            "voltage": 0.9,
+            "temperature": 25
+        }
+    }
+]

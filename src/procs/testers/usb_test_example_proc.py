@@ -15,55 +15,60 @@ logger = logging.getLogger("[user]")
 USE_CORNER = False
 
 
-class ExampleUsbTx10Ghz:
+# class ExampleUsbTx10Ghz:
 
-    proc_title = "dut_test"
+PROCEDURE_NAME = "usb_tx_10G"
 
-    def export(self):
-        build = ProcedureBuilder(self.proc_title)
 
-        build.step_call(self.runtime_dut_activate)
-        build.step_call(self.runtime_read_scope)
-        build.step_call(self.runtime_dut_test)
+def runtime_dut_activate(step_interface: StepInterface):
+    procedure, args = extract_step_interface(step_interface)
+    station.dut.activate(station.dut.activation_map.ACTIVATE_USBTX_10GHZ)
 
-        dut_test_proc = build.export(append=False)
-        return dut_test_proc
 
-    def runtime_dut_activate(self, step_interface: StepInterface):
-        procedure, args = extract_step_interface(step_interface)
-        station.dut.activate(station.dut.activation_map.ACTIVATE_USBTX_10GHZ)
+def runtime_dut_test(step_interface: StepInterface):
+    procedure, args = extract_step_interface(step_interface)
 
-    def runtime_dut_test(self, step_interface: StepInterface):
-        procedure, args = extract_step_interface(step_interface)
 
-    def runtime_dut_test_example(self, step_interface: StepInterface):
-        procedure, args = extract_step_interface(step_interface)
-        counter = procedure.context.attribute_get("counter", 0)
-        counter = counter + 1
-        procedure.context.attribute_set("counter", counter)
-        session = procedure.context.attribute_get("session", {})
-        sleep_seconds = 3
-        max_count = 5
+def runtime_dut_test_example(step_interface: StepInterface):
+    procedure, args = extract_step_interface(step_interface)
+    counter = procedure.context.attribute_get("counter", 0)
+    counter = counter + 1
+    procedure.context.attribute_set("counter", counter)
+    session = procedure.context.attribute_get("session", {})
+    sleep_seconds = 3
+    max_count = 5
 
-        result = {"param_a": 102.5}
+    result = {"param_a": 102.5}
 
-        operations = ["forever", "count"]
-        operation = operations[1]
-        should_repeat = (
-            operation == "forever" or operation == "count" and counter < max_count
-        )
+    operations = ["forever", "count"]
+    operation = operations[1]
+    should_repeat = (
+        operation == "forever" or operation == "count" and counter < max_count
+    )
 
-        msg = f"counter: {counter}"
-        if should_repeat:
-            procedure.nextstate_sleep_and_repeat(sleep_seconds)
-        else:
-            msg = f"completed: {counter}"
-            procedure.nextstate_exit()
+    msg = f"counter: {counter}"
+    if should_repeat:
+        procedure.nextstate_sleep_and_repeat(sleep_seconds)
+    else:
+        msg = f"completed: {counter}"
+        procedure.nextstate_exit()
 
-        return msg
+    return msg
 
-    def runtime_read_scope(self, step_interface: StepInterface):
-        procedure, args = extract_step_interface(step_interface)
-        scope: Scope = station.repository.get_instrument_by_label("scope")
-        scope.setup()
-        scope.get_waveform_auto()
+
+def runtime_read_scope(step_interface: StepInterface):
+    procedure, args = extract_step_interface(step_interface)
+    scope: Scope = station.repository.get_instrument_by_label("scope")
+    scope.setup()
+    scope.get_waveform_auto()
+
+
+def export_procedure():
+    build = ProcedureBuilder(PROCEDURE_NAME)
+
+    build.step_call(runtime_dut_activate)
+    build.step_call(runtime_read_scope)
+    build.step_call(runtime_dut_test)
+
+    dut_test_proc = build.export(append=False)
+    return dut_test_proc

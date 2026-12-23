@@ -1,27 +1,24 @@
-"""Station control API router: power, load, start and stop procedures.
+"""Station control API router: power, start and stop procedures.
 
 Routes:
     GET  /station/on                       power on the station
-    POST /station/load_tests               save the posted array of test objects to configs/run_test.json
-                                           (written to new_tests.json, then renamed atomically)
-    POST /station/procedures/{label}/start start (resume) a procedure
-    POST /station/procedures/{label}/stop  stop (halt) a procedure
+    POST /station/start-validate           run the tests listed in configs/testers.json
+                                           in the validator procedure
+    POST /station/stop/{label}             stop (halt) a procedure
 """
 
-import json
 import logging
-import os
-from typing import Any
 
-from fastapi import APIRouter, Body, HTTPException
+from fastapi import APIRouter, HTTPException
 
 from ats_engine.framework import framework
 from ats_engine.procedure import Procedure
 from ats_engine.procedure_builder import ProcedureBuilder
-from ats_engine.types import StepInterface, extract_step_interface
-from project.conf import DEF_PATH_CONF_NEW_TESTS, DEF_PATH_CONF_RUN_TEST
-from project.const import DEF_OK
+from ats_engine.utils import Utils
+from project.conf import PATH_TESTS_SUITE
+from project.const import DEF_OK, VALIDATOR_LABEL
 from project.station import station
+from server.testers import load_tester
 
 logger = logging.getLogger("[control_api]")
 
@@ -45,51 +42,39 @@ def station_power_on():
         raise HTTPException(status_code=500, detail="station.power_on() failed")
 
 
-@control_api.post("/load_tests")
-def load_tests(tests: list[dict[str, Any]] = Body(...)):
-    """Save the posted array of test objects as configs/run_test.json."""
+def _read_test_names() -> list[str]:
+    """Return the 'test' value of every element in configs/testers.json, in order."""
     try:
-        DEF_PATH_CONF_NEW_TESTS.parent.mkdir(parents=True, exist_ok=True)
-        with open(DEF_PATH_CONF_NEW_TESTS, "w", encoding="utf-8") as f:
-            json.dump(tests, f, indent=4)
-            f.flush()
-            os.fsync(f.fileno())
+        names = [item["test"] for item in Utils.read_json(PATH_TESTS_SUITE)]
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="testers.json not found")
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        logger.error(f"testers.json not readable: {err}")
+        raise HTTPException(status_code=500, detail="testers.json not readable")
 
-        # atomic on the same volume; replaces run_test.json if it exists
-        os.replace(DEF_PATH_CONF_NEW_TESTS, DEF_PATH_CONF_RUN_TEST)
-
-    except (OSError, TypeError, ValueError) as err:
-        logger.error(f"run_test.json not written: {err}")
-        raise HTTPException(status_code=500, detail="run_test.json not written")
-    return {"saved": len(tests), "path": str(DEF_PATH_CONF_RUN_TEST)}
+    if not names:
+        raise HTTPException(status_code=400, detail="testers.json has no tests")
+    return names
 
 
 @control_api.post("/start-validate")
 def procedure_start():
+    """Load the steps of every listed test into the validator procedure and start it."""
+    validator_proc = _procedure(VALIDATOR_LABEL)
 
-    def runtime_test_1(step_interface: StepInterface):
-        procedure, _ = extract_step_interface(step_interface)
-        # procedure.nextstate_stay(sleep_seconds=1)
-        return "testing 1"
+    # every test is loaded before anything is queued: one bad entry starts nothing
+    builder = ProcedureBuilder(validator_proc.label)
+    for test_name in _read_test_names():
+        builder.insert_procedure(load_tester(test_name))
+    tests_proc = builder.generate_procedure()
 
-    def runtime_test_2(step_interface: StepInterface):
-        procedure, _ = extract_step_interface(step_interface)
-        procedure.nextstate_stay(sleep_seconds=1)
-        return "testing 1"
-
-    # _procedure("validator").push_start_request()
-
-    builder = ProcedureBuilder("")
-    builder.step_call(runtime_test_1)
-    builder.step_call(runtime_test_2)
-    new_proc = builder.export(append=False)
-    validator_proc = _procedure("validator")
-    validator_proc.steps_replace(new_proc.steps_get())
-    return "step replaced !!!"
-
-    # return DEF_OK
+    # both requests are queued, and applied in this order on the engine thread
+    framework.request_procedure_replace_steps(tests_proc, validator_proc.label)
+    validator_proc.push_start_request()
+    return DEF_OK
 
 
+# TODO this api should stop specific procedure named VALIDATOR_LABEL
 @control_api.post("/stop/{label}")
 def procedure_stop(label: str):
     _procedure(label).push_stop_request()
