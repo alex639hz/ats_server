@@ -15,7 +15,7 @@ from fastapi import APIRouter, Body, HTTPException
 
 from ats_engine.utils import Utils
 from project.conf import PATH_INSTRUMENTS, PATH_TEMP_TESTERS, PATH_TESTS_SUITE
-from server.testers import load_tester
+from server.testers import get_tester
 
 logger = logging.getLogger("[config_api]")
 
@@ -41,7 +41,7 @@ def _verify_tests(tests: list[dict[str, Any]]):
             test_name = item.get("test")
             if not isinstance(test_name, str):
                 raise HTTPException(status_code=400, detail="'test' must be a string")
-            load_tester(test_name)
+            get_tester(test_name)
         except HTTPException as err:
             # a bad item is the client's error; a tester that fails to load stays a 500
             status = 500 if err.status_code == 500 else 400

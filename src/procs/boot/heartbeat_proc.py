@@ -23,14 +23,13 @@ station_id = config["station_id"]
 
 
 def _is_validating() -> bool | str:
-    """True while the validator procedure runs: the station is in processing mode."""
+    """True while a validator procedure exists and is not halted: processing mode."""
     try:
-
-        validator_procedure = framework.procedure_get_by_label(VALIDATOR_LABEL)
-        is_running = validator_procedure.is_running()
-        steps_count = len(validator_procedure.steps_get())
-
-        return is_running and steps_count > 1
+        # not is_running(): that is False while a step sleeps
+        return (
+            framework.is_procedure_exist(VALIDATOR_LABEL)
+            and not framework.get_procedure_by_label(VALIDATOR_LABEL).is_halted()
+        )
     except Exception as err:
         return f"{err}"
 

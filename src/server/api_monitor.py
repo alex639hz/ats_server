@@ -30,7 +30,7 @@ def _json_safe(data: Any) -> Any:
 
 def get_procedure_or_except(label: str) -> Procedure:
     try:
-        return framework.procedure_get_by_label(label)
+        return framework.get_procedure_by_label(label)
     except (KeyError, IndexError):
         raise HTTPException(status_code=404, detail=f"procedure '{label}' not found")
 
@@ -71,5 +71,7 @@ def procedure_context(label: str):
 
 @monitor_api.get("/validator")
 def validator_is_on() -> bool:
-    """Return true when the validator procedure is running, false when it is off."""
-    return get_procedure_or_except(VALIDATOR_LABEL).is_running()
+    """Return true while a validator procedure exists and is not halted."""
+    if not framework.is_procedure_exist("validator"):
+        return False
+    return not get_procedure_or_except("validator").is_halted()

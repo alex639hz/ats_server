@@ -1,34 +1,23 @@
-"""Heartbeat procedure: logs an 'alive' message at a fixed interval while the engine runs."""
+"""Validator procedure: runs the steps of the requested testers, then removes itself.
 
-from ats_engine.framework import framework
+Built on demand by POST /station/start-validate.
+"""
+
+from ats_engine.procedure import Procedure
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface, extract_step_interface
 from project.const import VALIDATOR_LABEL
 
 
-def runtime_validator_idle(step_interface: StepInterface):
+def runtime_validator_complete(step_interface: StepInterface):
     procedure, _ = extract_step_interface(step_interface)
-    procedure.nextstate_stay(sleep_seconds=1)
-    return "idle..."
+    procedure.nextstate_complete()
+    return "validation completed"
 
 
-def runtime_replace_steps(step_interface: StepInterface):
-    procedure, _ = extract_step_interface(step_interface)
-
-    def runtime_test(step_interface: StepInterface):
-        procedure, _ = extract_step_interface(step_interface)
-        procedure.nextstate_stay(sleep_seconds=1)
-        return "testing !!!!!!!!"
-
-    builder = ProcedureBuilder("")
-    builder.step_call(runtime_test)
-    new_proc = builder.export(append=False)
-    procedure.steps_replace(new_proc.steps_get())
-    return "step replaced ???"
-
-
-def export_procedure(**kwargs):
+def export_procedure(tester_procs: list[Procedure], **kwargs):
     builder = ProcedureBuilder(VALIDATOR_LABEL)
-    builder.step_call(runtime_validator_idle)
-    # builder.step_call(runtime_replace_steps)
+    for tester_proc in tester_procs:
+        builder.insert_procedure(tester_proc)
+    builder.step_call(runtime_validator_complete)
     return builder.export(**kwargs)

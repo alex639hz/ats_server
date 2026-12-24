@@ -1,0 +1,74 @@
+"""Author: Alex Zvuluny | Email: alex.639hz@gmail.com"""
+
+import logging
+
+from ats_engine.procedure_builder import ProcedureBuilder
+from ats_engine.types import StepInterface, extract_step_interface
+
+# from ats_engine.utils import Utils
+from project.station import station
+from dut.dut_types import *
+
+# from dut.dut_a import
+logger = logging.getLogger("[user]")
+
+USE_CORNER = False
+
+
+# class ExampleUsbTx10Ghz:
+
+PROCEDURE_NAME = "usb_tx_10G"
+
+
+def runtime_dut_activate(step_interface: StepInterface):
+    procedure, args = extract_step_interface(step_interface)
+    station.dut.activate(station.dut.activation_map.ACTIVATE_USBTX_10GHZ)
+
+
+def runtime_dut_test(step_interface: StepInterface):
+    procedure, args = extract_step_interface(step_interface)
+
+
+def runtime_dut_test_example(step_interface: StepInterface):
+    procedure, args = extract_step_interface(step_interface)
+    counter = procedure.context.attribute_get("counter", 0)
+    counter = counter + 1
+    procedure.context.attribute_set("counter", counter)
+    session = procedure.context.attribute_get("session", {})
+    sleep_seconds = 1
+    max_count = 10
+
+    result = {"param_a": 102.5}
+
+    operations = ["forever", "count"]
+    operation = operations[1]
+    should_repeat = (
+        operation == "forever" or operation == "count" and counter < max_count
+    )
+
+    msg = f"counter: {counter}"
+    if should_repeat:
+        procedure.nextstate_sleep_and_repeat(sleep_seconds)
+    else:
+        msg = f"completed: {counter}"
+        # procedure.nextstate_exit()
+
+    return msg
+
+
+def runtime_read_scope(step_interface: StepInterface):
+    procedure, args = extract_step_interface(step_interface)
+    scope: Scope = station.repository.get_instrument_by_label("scope")
+    scope.setup()
+    scope.get_waveform_auto()
+
+
+def export_procedure():
+    build = ProcedureBuilder(PROCEDURE_NAME)
+
+    build.step_call(runtime_dut_test_example)
+    # build.step_call(runtime_read_scope)
+    # build.step_call(runtime_dut_test)
+
+    dut_test_proc = build.export(append=False)
+    return dut_test_proc
