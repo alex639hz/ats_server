@@ -49,6 +49,7 @@ def runtime_heartbeat(step_interface: StepInterface):
             {"_id": station_id},
             {
                 "station_id": station_id,
+                "station": config,  # full contents of station.json
                 "start_time": start_time,
                 "last_ping": ping_time,
                 "is_validating": is_validating,
