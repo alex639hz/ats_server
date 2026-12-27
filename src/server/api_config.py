@@ -2,7 +2,7 @@
 
 Routes:
     GET  /station/instruments  return the content of configs/instruments.json
-    POST /station/load_tests   verify and save the posted array of test objects to configs/testers.json
+    POST /station/load_tests   verify and save the posted array of test objects to configs/session.json
                                (written to temp_testers.json, then renamed atomically)
 """
 
@@ -52,7 +52,7 @@ def _verify_tests(tests: list[dict[str, Any]]):
 
 @config_api.post("/load_tests")
 def load_tests(tests: list[dict[str, Any]] = Body(...)):
-    """Save the posted array of test objects as configs/testers.json.
+    """Save the posted array of test objects as configs/session.json.
 
     Nothing is saved if any item fails verification.
     """
@@ -65,10 +65,10 @@ def load_tests(tests: list[dict[str, Any]] = Body(...)):
             f.flush()
             os.fsync(f.fileno())
 
-        # atomic on the same volume; replaces testers.json if it exists
+        # atomic on the same volume; replaces session.json if it exists
         os.replace(PATH_TEMP_TESTERS, PATH_TESTS_SUITE)
 
     except (OSError, TypeError, ValueError) as err:
-        logger.error(f"testers.json not written: {err}")
-        raise HTTPException(status_code=500, detail="testers.json not written")
+        logger.error(f"session.json not written: {err}")
+        raise HTTPException(status_code=500, detail="session.json not written")
     return {"saved": len(tests), "path": str(PATH_TESTS_SUITE)}

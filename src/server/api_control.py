@@ -2,7 +2,7 @@
 
 Routes:
     GET  /station/on                       power on the station
-    POST /station/start-validate           run the tests listed in configs/testers.json
+    POST /station/start-validate           run the tests listed in configs/session.json
                                            in the validator procedure
     POST /station/stop/{label}             stop (halt) a procedure
 """
@@ -48,17 +48,17 @@ def station_power_on():
 
 
 def _read_test_names() -> list[str]:
-    """Return the 'test' value of every element in configs/testers.json, in order."""
+    """Return the 'test' value of every element in configs/session.json, in order."""
     try:
         names = [item["test"] for item in Utils.read_json(PATH_TESTS_SUITE)]
     except FileNotFoundError:
-        raise HTTPException(status_code=404, detail="testers.json not found")
+        raise HTTPException(status_code=404, detail="session.json not found")
     except (OSError, ValueError, KeyError, TypeError) as err:
-        logger.error(f"testers.json not readable: {err}")
-        raise HTTPException(status_code=500, detail="testers.json not readable")
+        logger.error(f"session.json not readable: {err}")
+        raise HTTPException(status_code=500, detail="session.json not readable")
 
     if not names:
-        raise HTTPException(status_code=400, detail="testers.json has no tests")
+        raise HTTPException(status_code=400, detail="session.json has no tests")
     return names
 
 

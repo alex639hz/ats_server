@@ -12,7 +12,7 @@ logger = logging.getLogger("[testers]")
 
 def get_tester(test_name: str):
     """Import procs/testers/<test_name>.py and return the procedure built by its export_procedure()."""
-    # a bare module name only, so testers.json cannot import anything outside procs/testers
+    # a bare module name only, so session.json cannot import anything outside procs/testers
     if not isinstance(test_name, str) or not test_name.isidentifier():
         raise HTTPException(status_code=400, detail=f"invalid test '{test_name}'")
 

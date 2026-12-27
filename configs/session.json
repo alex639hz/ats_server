@@ -1,22 +1,133 @@
-{
-    "session_name": "test1",
-    "spec_name": false,
-    "test_cases": [
-        {
-            "label": "test1",
-            "result": false
-        },
-        {
-            "label": "test2",
-            "result": true
-        },
-        {
-            "label": "test3",
-            "result": false
-        },
-        {
-            "label": "test4",
-            "result": true
+[
+    {
+        "station": "pc_123",
+        "project": "banana",
+        "board": "b112",
+        "dut": "un122",
+        "test": "ddr_training",
+        "test_name": "DDR training",
+        "port": null,
+        "lane": null,
+        "corner": null
+    },
+    {
+        "station": "pc_123",
+        "project": "banana",
+        "board": "b112",
+        "dut": "un122",
+        "test": "ddr_training",
+        "test_name": "DDR training",
+        "port": "port0",
+        "lane": "lane0",
+        "corner": {
+            "name": "corner1",
+            "voltage": 0.9,
+            "temperature": 25
         }
-    ]
-}
+    },
+    {
+        "station": "pc_123",
+        "project": "banana",
+        "board": "b112",
+        "dut": "un122",
+        "test": "ddr_training",
+        "test_name": "DDR training",
+        "port": "port0",
+        "lane": "lane0",
+        "corner": {
+            "name": "corner2",
+            "voltage": 0.95,
+            "temperature": 85
+        }
+    },
+    {
+        "station": "pc_123",
+        "project": "banana",
+        "board": "b112",
+        "dut": "un122",
+        "test": "ddr_training",
+        "test_name": "DDR training",
+        "port": "port0",
+        "lane": "lane1",
+        "corner": {
+            "name": "corner1",
+            "voltage": 0.9,
+            "temperature": 25
+        }
+    },
+    {
+        "station": "pc_123",
+        "project": "banana",
+        "board": "b112",
+        "dut": "un122",
+        "test": "ddr_training",
+        "test_name": "DDR training",
+        "port": "port0",
+        "lane": "lane1",
+        "corner": {
+            "name": "corner2",
+            "voltage": 0.95,
+            "temperature": 85
+        }
+    },
+    {
+        "station": "pc_123",
+        "project": "banana",
+        "board": "b112",
+        "dut": "un122",
+        "test": "ddr_training",
+        "test_name": "DDR training",
+        "port": "port1",
+        "lane": "lane0",
+        "corner": {
+            "name": "corner1",
+            "voltage": 0.9,
+            "temperature": 25
+        }
+    },
+    {
+        "station": "pc_123",
+        "project": "banana",
+        "board": "b112",
+        "dut": "un122",
+        "test": "ddr_training",
+        "test_name": "DDR training",
+        "port": "port1",
+        "lane": "lane0",
+        "corner": {
+            "name": "corner2",
+            "voltage": 0.95,
+            "temperature": 85
+        }
+    },
+    {
+        "station": "pc_123",
+        "project": "banana",
+        "board": "b112",
+        "dut": "un122",
+        "test": "ddr_training",
+        "test_name": "DDR training",
+        "port": "port1",
+        "lane": "lane1",
+        "corner": {
+            "name": "corner1",
+            "voltage": 0.9,
+            "temperature": 25
+        }
+    },
+    {
+        "station": "pc_123",
+        "project": "banana",
+        "board": "b112",
+        "dut": "un122",
+        "test": "ddr_training",
+        "test_name": "DDR training",
+        "port": "port1",
+        "lane": "lane1",
+        "corner": {
+            "name": "corner2",
+            "voltage": 0.95,
+            "temperature": 85
+        }
+    }
+]

@@ -10,6 +10,6 @@ PATH_STATION = DEF_PATH_CONF / "station.json"
 PATH_INSTRUMENTS = DEF_PATH_CONF / "instruments.json"
 PATH_SESSION = DEF_PATH_CONF / "session.json"
 PATH_TEMP_TESTERS = DEF_PATH_CONF / "temp_testers.json"
-PATH_TESTS_SUITE = DEF_PATH_CONF / "testers.json"
+PATH_TESTS_SUITE = DEF_PATH_CONF / "session.json"
 
 # project_path = Path(__file__).parent
