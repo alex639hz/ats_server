@@ -10,6 +10,7 @@ from ats_engine.utils import Utils
 
 from project.conf import DEF_PATH_CONF, PATH_STATION
 from project.const import DEF_DB_COL_STATION
+from project.station import Station, set_station
 from project.validation_session import ValidationSession
 
 
@@ -20,19 +21,27 @@ def runtime_get_station_config(step_interface: StepInterface):
 
     config: dict | None = None
     try:
-        source = f"db collection '{DEF_DB_COL_STATION}'"
         config = database.find_one(DEF_DB_COL_STATION, {"_id": station_name})
-        if config == None:
-            config = Utils.read_json(PATH_STATION)
-
-        if isinstance(config, dict):
-            config["station_name"] = station_name
-
+        source = f"db collection '{DEF_DB_COL_STATION}'"
     except Exception as err:
-        procedure.logger.info(f"failed to get station config: {err}")
+        procedure.log_err(f"failed to fetch station config from DB: {err}")
 
-    framework.context.attribute_set("station_config", config)
-    return f"station config of '{station_name}' loaded from {source}"
+    if not config:
+        config = Utils.read_json(PATH_STATION)
+        source = str(PATH_STATION)
+        if isinstance(config, dict):
+            station_name_json = config["station_name"]
+            SHOULD_VALIDATE_STATION_NAME = False
+            if SHOULD_VALIDATE_STATION_NAME:
+                if station_name_json != station_name:
+                    procedure.log_err(f"incorrect station_name in {PATH_STATION}")
+                    config = None
+
+    if isinstance(config, dict):
+        config["station_name"] = station_name
+        framework.context.attribute_set("station_config", config)
+        set_station(Station(config))
+        return f"station config of '{station_name}' loaded from {source}"
 
 
 def runtime_boot_heartbeat(step_interface: StepInterface):

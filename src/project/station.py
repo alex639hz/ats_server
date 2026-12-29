@@ -1,6 +1,5 @@
 """Author: Alex Zvuluny | Email: alex.639hz@gmail.com"""
 
-import json
 import logging
 import time
 
@@ -9,51 +8,45 @@ from instrument.types.thermal import Thermal
 from dut.dut_a.dut_a import DutA
 from instrument.instrument_repo import repository
 from instrument.types.power import PowerSupply
-from project.conf import (
-    PATH_INSTRUMENTS,
-    PATH_STATION,
-)
+from project.conf import PATH_INSTRUMENTS
 from datetime import datetime, timezone
 
 logger = logging.getLogger("[station]")
 
 
-class Station:
-    def __init__(
-        self,
-        config: dict | None = None,
-        config_path: str | None = None,
-    ):
+_station: Station | None = None
 
-        self.config: dict = {}
-        self.project: dict = {}
+
+def set_station(station: Station) -> None:
+    """Register the loaded station (called by the boot procedure)."""
+    global _station
+    _station = station
+
+
+def get_station() -> Station:
+    """The loaded station. Raises RuntimeError if boot has not loaded it yet."""
+    if _station is None:
+        raise RuntimeError("station not loaded yet (boot procedure has not run)")
+    return _station
+
+
+class Station:
+    def __init__(self, config: dict):
+        """Build the station from config (db document or station.json)."""
+        if not isinstance(config, dict):
+            raise TypeError(f"config must be a dict, got {type(config).__name__}")
+        self.config = dict(config)
+
+        project = self.config.get("project", {})
+        if not isinstance(project, dict):
+            raise ValueError("'project' in station config must be a JSON object")
+        self.project = dict(project)
+
         self.dut = DutA()
 
         repository.initialize_with_json(PATH_INSTRUMENTS)
-        self.repository = repository  # for external use ie. station.repository.get_instrument_by_label("scope")
+        self.repository = repository
         self.thermal = self.get_thermal_instrument()
-
-        if config_path is None:
-            config_path = str(PATH_STATION)
-
-        with open(config_path, "r", encoding="utf-8") as f:
-            file_config = json.load(f)
-        if not isinstance(file_config, dict):
-            raise ValueError(f"Station config at '{config_path}' must be a JSON object")
-        self.config.update(file_config)
-
-        if config is not None:
-            if not isinstance(config, dict):
-                raise TypeError(f"config must be a dict, got {type(config).__name__}")
-            self.config.update(config)
-
-        # project details live in station.json under "project"
-        project = self.config.get("project", {})
-        if not isinstance(project, dict):
-            raise ValueError(f"'project' in '{config_path}' must be a JSON object")
-        self.project.update(project)
-
-        pass
 
     def power_on(self):
         project_name = self.project["name"]
@@ -91,6 +84,3 @@ class Station:
 
     def thermal_get(self):
         return self.thermal.get_temperature()
-
-
-station = Station()

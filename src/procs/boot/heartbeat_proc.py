@@ -32,16 +32,14 @@ def runtime_heartbeat(step_interface: StepInterface):
     start_time = framework.context.attribute_get("start_time")
     ping_time = framework.get_time_datetime()
     is_validating = _is_validating()
-    config = framework.context.attribute_get("station_config")  # set at boot
-    station_id = config["station_id"]
+    config = framework.context.attribute_get("station_config")
+    station_name = config["station_name"]
     try:
-        # one document per station; create it on first ping if it does not exist yet
         database.update_one(
             DEF_DB_COL_RUNTIME,
-            {"_id": station_id},
+            {"_id": station_name},
             {
-                "station_id": station_id,
-                "station": config,  # config loaded at boot
+                "station_name": station_name,
                 "start_time": start_time,
                 "last_ping": ping_time,
                 "is_validating": is_validating,
@@ -54,7 +52,7 @@ def runtime_heartbeat(step_interface: StepInterface):
 
     # repeat this step forever, once per HEARTBEAT_SECONDS
     procedure.nextstate_sleep_and_repeat(HEARTBEAT_SECONDS)
-    return f"alive: {ping_time.isoformat()} (count={count})"
+    return f"alive count: {count}"
 
 
 def export_procedure(**kwargs):

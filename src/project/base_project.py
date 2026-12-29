@@ -16,8 +16,8 @@ from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface, extract_step_interface
 from ats_engine.utils import Utils
 
-from project.station import station
 from project.conf import PATH_SESSION
+from project.station import get_station
 from instrument.instrument_repo import repository
 from instrument.types.power import PowerSupply
 from instrument.types.dmm import Dmm
@@ -169,12 +169,12 @@ class BaseProject:
     def runtime_thermal_set(self, step_interface: StepInterface):
         procedure, args = extract_step_interface(step_interface)
         setpoint = args["setpoint"]
-        power_supplies_list = station.list_power_sources()
-        thermal_device = station.get_thermal_instrument()
-        station.power_on()
-        station.power_off()
-        station.thermal_setpoint(setpoint)
-        station.thermal_start()
+        power_supplies_list = get_station().list_power_sources()
+        thermal_device = get_station().get_thermal_instrument()
+        get_station().power_on()
+        get_station().power_off()
+        get_station().thermal_setpoint(setpoint)
+        get_station().thermal_start()
         return f"thermal list:{power_supplies_list}, thermal_device:{thermal_device.get_label()}"
 
     def runtime_thermal_wait_for_setpoint(self, step_interface: StepInterface):
@@ -184,7 +184,7 @@ class BaseProject:
         # TODO fetch setpoint from thermal device
         setpoint = 12.34
 
-        measure = station.thermal_get()
+        measure = get_station().thermal_get()
 
         thermal_array: list = procedure.context.attribute_get("thermal_array", [])
 

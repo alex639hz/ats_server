@@ -17,7 +17,7 @@ from ats_engine.procedure import Procedure
 from ats_engine.utils import Utils
 from project.conf import PATH_TESTS_SUITE
 from project.const import DEF_OK, VALIDATOR_LABEL
-from project.station import station
+from project.station import get_station
 from procs.boot.validator_proc import export_procedure as export_validator
 from server.testers import get_tester
 
@@ -40,7 +40,7 @@ def _procedure(label: str) -> Procedure:
 @control_api.get("/on")
 def station_power_on():
     try:
-        station.power_on()
+        get_station().power_on()
         return "Utils.read_json(DEF_PATH_CONF_INSTRUMENTS)"
     except Exception as err:
         logger.error(f"{err}")
