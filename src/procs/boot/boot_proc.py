@@ -8,22 +8,23 @@ from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface, extract_step_interface
 from ats_engine.utils import Utils
 
-from project.conf import DEF_PATH_CONF, PATH_STATION
-from project.const import DEF_DB_COL_STATION
+from project.conf import DEF_DB_COL_STATION, DEF_PATH_CONF, PATH_STATION
 from project.station import Station, set_station
 from project.validation_session import ValidationSession
 
 
-def runtime_get_station_config(step_interface: StepInterface):
+def runtime_station_config(step_interface: StepInterface):
     """Load this machine's station config: from the db, else from station.json."""
     procedure, _ = extract_step_interface(step_interface)
     station_name = socket.gethostname()
 
     config: dict | None = None
+    db_available = True
     try:
         config = database.find_one(DEF_DB_COL_STATION, {"_id": station_name})
-        source = f"db collection '{DEF_DB_COL_STATION}'"
+        source = f"db collection: {DEF_DB_COL_STATION}"
     except Exception as err:
+        db_available = False
         procedure.log_err(f"failed to fetch station config from DB: {err}")
 
     if not config:
@@ -36,6 +37,17 @@ def runtime_get_station_config(step_interface: StepInterface):
                 if station_name_json != station_name:
                     procedure.log_err(f"incorrect station_name in {PATH_STATION}")
                     config = None
+
+            if db_available and isinstance(config, dict):
+                try:
+                    database.update_one(
+                        DEF_DB_COL_STATION,
+                        {"_id": station_name},
+                        {"station_name": station_name, **config},
+                        upsert=True,
+                    )
+                except Exception as err:
+                    procedure.log_err(f"failed to save station config to DB: {err}")
 
     if isinstance(config, dict):
         config["station_name"] = station_name
@@ -81,6 +93,6 @@ def runtime_create_session(step_interface: StepInterface):
 def export_procedure(**kwargs):
     """Build the boot procedure with its steps and return the exported procedure."""
     builder = ProcedureBuilder("boot")
-    builder.step_call(runtime_get_station_config)
+    builder.step_call(runtime_station_config)
     builder.step_call(runtime_boot_heartbeat)
     return builder.export(**kwargs)

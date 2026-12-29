@@ -6,7 +6,7 @@ Built on demand by POST /station/start-validate.
 from ats_engine.procedure import Procedure
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface, extract_step_interface
-from project.const import VALIDATOR_LABEL
+from project.conf import VALIDATOR_LABEL
 
 
 def runtime_validator_complete(step_interface: StepInterface):

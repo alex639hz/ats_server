@@ -6,7 +6,7 @@ from ats_engine.types import StepInterface, extract_step_interface
 from ats_engine.db import database
 from ats_engine.framework import framework
 
-from project.const import VALIDATOR_LABEL
+from project.conf import VALIDATOR_LABEL
 
 PROCEDURE_LABEL = "heartbeat"
 HEARTBEAT_SECONDS = 1.0

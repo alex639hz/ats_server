@@ -16,7 +16,7 @@ from fastapi import APIRouter, HTTPException
 
 from ats_engine.framework import framework
 from ats_engine.procedure import Procedure
-from project.const import VALIDATOR_LABEL
+from project.conf import VALIDATOR_LABEL
 
 logger = logging.getLogger("[monitor_api]")
 

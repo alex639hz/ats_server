@@ -15,8 +15,7 @@ from fastapi import APIRouter, HTTPException
 from ats_engine.framework import framework
 from ats_engine.procedure import Procedure
 from ats_engine.utils import Utils
-from project.conf import PATH_TESTS_SUITE
-from project.const import DEF_OK, VALIDATOR_LABEL
+from project.conf import DEF_OK, PATH_TESTS_SUITE, VALIDATOR_LABEL
 from project.station import get_station
 from procs.boot.validator_proc import export_procedure as export_validator
 from server.testers import get_tester

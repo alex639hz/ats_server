@@ -12,4 +12,8 @@ PATH_SESSION = DEF_PATH_CONF / "session.json"
 PATH_TEMP_TESTERS = DEF_PATH_CONF / "temp_testers.json"
 PATH_TESTS_SUITE = DEF_PATH_CONF / "session.json"
 
+DEF_OK = "OK"
+VALIDATOR_LABEL = "validator"
+DEF_DB_COL_STATION = "station"
+
 # project_path = Path(__file__).parent
