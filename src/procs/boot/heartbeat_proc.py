@@ -1,25 +1,15 @@
 """Heartbeat procedure: logs an 'alive' message at a fixed interval while the engine runs."""
 
-import logging
-from pathlib import Path
-
 from ats_engine.constants import DEF_DB_COL_RUNTIME
-from ats_engine.procedure import Procedure
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface, extract_step_interface
-from ats_engine.utils import Utils
 from ats_engine.db import database
 from ats_engine.framework import framework
 
-from project.conf import PATH_STATION
 from project.const import VALIDATOR_LABEL
 
 PROCEDURE_LABEL = "heartbeat"
 HEARTBEAT_SECONDS = 1.0
-
-config_path = PATH_STATION
-config = Utils.read_json(config_path)
-station_id = config["station_id"]
 
 
 def _is_validating() -> bool | str:
@@ -42,6 +32,8 @@ def runtime_heartbeat(step_interface: StepInterface):
     start_time = framework.context.attribute_get("start_time")
     ping_time = framework.get_time_datetime()
     is_validating = _is_validating()
+    config = framework.context.attribute_get("station_config")  # set at boot
+    station_id = config["station_id"]
     try:
         # one document per station; create it on first ping if it does not exist yet
         database.update_one(
@@ -49,7 +41,7 @@ def runtime_heartbeat(step_interface: StepInterface):
             {"_id": station_id},
             {
                 "station_id": station_id,
-                "station": config,  # full contents of station.json
+                "station": config,  # config loaded at boot
                 "start_time": start_time,
                 "last_ping": ping_time,
                 "is_validating": is_validating,

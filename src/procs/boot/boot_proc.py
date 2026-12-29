@@ -1,16 +1,38 @@
 """Heartbeat procedure: logs an 'alive' message at a fixed interval while the engine runs."""
 
+import socket
+
+from ats_engine.db import database
 from ats_engine.framework import framework
 from ats_engine.procedure_builder import ProcedureBuilder
 from ats_engine.types import StepInterface, extract_step_interface
 from ats_engine.utils import Utils
 
-from project.conf import DEF_PATH_CONF
+from project.conf import DEF_PATH_CONF, PATH_STATION
+from project.const import DEF_DB_COL_STATION
 from project.validation_session import ValidationSession
 
 
-def runtime_idle(step_interface: StepInterface):
-    pass
+def runtime_get_station_config(step_interface: StepInterface):
+    """Load this machine's station config: from the db, else from station.json."""
+    procedure, _ = extract_step_interface(step_interface)
+    station_name = socket.gethostname()
+
+    config: dict | None = None
+    try:
+        source = f"db collection '{DEF_DB_COL_STATION}'"
+        config = database.find_one(DEF_DB_COL_STATION, {"_id": station_name})
+        if config == None:
+            config = Utils.read_json(PATH_STATION)
+
+        if isinstance(config, dict):
+            config["station_name"] = station_name
+
+    except Exception as err:
+        procedure.logger.info(f"failed to get station config: {err}")
+
+    framework.context.attribute_set("station_config", config)
+    return f"station config of '{station_name}' loaded from {source}"
 
 
 def runtime_boot_heartbeat(step_interface: StepInterface):
@@ -50,6 +72,6 @@ def runtime_create_session(step_interface: StepInterface):
 def export_procedure(**kwargs):
     """Build the boot procedure with its steps and return the exported procedure."""
     builder = ProcedureBuilder("boot")
-    builder.step_call(runtime_idle)
+    builder.step_call(runtime_get_station_config)
     builder.step_call(runtime_boot_heartbeat)
     return builder.export(**kwargs)
