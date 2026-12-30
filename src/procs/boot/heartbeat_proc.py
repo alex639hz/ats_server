@@ -7,6 +7,7 @@ from ats_engine.db import database
 from ats_engine.framework import framework
 
 from project.conf import VALIDATOR_LABEL
+from project.station import Station
 
 PROCEDURE_LABEL = "heartbeat"
 HEARTBEAT_SECONDS = 1.0
@@ -32,8 +33,8 @@ def runtime_heartbeat(step_interface: StepInterface):
     start_time = framework.context.attribute_get("start_time")
     ping_time = framework.get_time_datetime()
     is_validating = _is_validating()
-    config = framework.context.attribute_get("station_config")
-    station_name = config["station_name"]
+    station: Station = framework.context.attribute_get("station")
+    station_name = station.config["station_name"]
     try:
         database.update_one(
             DEF_DB_COL_RUNTIME,
@@ -50,9 +51,10 @@ def runtime_heartbeat(step_interface: StepInterface):
     except Exception as err:
         procedure.log_err(f"is_alive: last_ping not saved: {err}")
 
-    # repeat this step forever, once per HEARTBEAT_SECONDS
     procedure.nextstate_sleep_and_repeat(HEARTBEAT_SECONDS)
-    return f"alive count: {count}"
+    SHOULD_LOG = False
+    if SHOULD_LOG:
+        return f"count: {count}"
 
 
 def export_procedure(**kwargs):

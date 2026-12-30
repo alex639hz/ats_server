@@ -13,6 +13,14 @@ from project.station import Station, set_station
 from project.validation_session import ValidationSession
 
 
+def runtime_example(step_interface: StepInterface):
+    procedure, _ = extract_step_interface(step_interface)
+    # load_test_script_from_fs()
+    station: Station = framework.context.attribute_get("station")
+    station.power_off()
+    pass
+
+
 def runtime_station_config(step_interface: StepInterface):
     """Load this machine's station config: from the db, else from station.json."""
     procedure, _ = extract_step_interface(step_interface)
@@ -20,40 +28,63 @@ def runtime_station_config(step_interface: StepInterface):
 
     config: dict | None = None
     db_available = True
-    try:
-        config = database.find_one(DEF_DB_COL_STATION, {"_id": station_name})
-        source = f"db collection: {DEF_DB_COL_STATION}"
-    except Exception as err:
-        db_available = False
-        procedure.log_err(f"failed to fetch station config from DB: {err}")
 
-    if not config:
-        config = Utils.read_json(PATH_STATION)
-        source = str(PATH_STATION)
-        if isinstance(config, dict):
-            station_name_json = config["station_name"]
-            SHOULD_VALIDATE_STATION_NAME = False
-            if SHOULD_VALIDATE_STATION_NAME:
-                if station_name_json != station_name:
-                    procedure.log_err(f"incorrect station_name in {PATH_STATION}")
-                    config = None
+    SOURCE_DB = f"{DEF_DB_COL_STATION}"
+    SOURCE_JSON = str(PATH_STATION.name)
 
-            if db_available and isinstance(config, dict):
-                try:
-                    database.update_one(
-                        DEF_DB_COL_STATION,
-                        {"_id": station_name},
-                        {"station_name": station_name, **config},
-                        upsert=True,
-                    )
-                except Exception as err:
-                    procedure.log_err(f"failed to save station config to DB: {err}")
+    SHOULD_DB_SAVE = False
+    SHOULD_DB_FETCH = False
+    if SHOULD_DB_FETCH:
+        try:
+            config = database.find_one(DEF_DB_COL_STATION, {"_id": station_name})
+            source = SOURCE_DB
+        except Exception as err:
+            db_available = False
+            err_msg = f"failed to fetch station config from DB: {err}"
+            procedure.nextstate_exit()
+            return err_msg
 
-    if isinstance(config, dict):
-        config["station_name"] = station_name
-        framework.context.attribute_set("station_config", config)
-        set_station(Station(config))
-        return f"station config of '{station_name}' loaded from {source}"
+    if config == None:
+        try:
+            config = Utils.read_json(PATH_STATION)
+            source = SOURCE_JSON
+
+        except Exception as err:
+            err_msg = f"failed to fetch station config from JSON: {err}"
+            procedure.nextstate_exit()
+            return err_msg
+
+    if not isinstance(config, dict):
+        msg = f"failed config station"
+        procedure.logger.info(msg)
+        raise Exception(msg)
+
+    station_name_json = config["station_name"]
+
+    SHOULD_VALIDATE_STATION_NAME = False
+    if SHOULD_VALIDATE_STATION_NAME:
+        if station_name_json != station_name:
+            procedure.log_err(f"incorrect station_name in {PATH_STATION}")
+
+    config["station_name"] = station_name
+
+    if SHOULD_DB_SAVE and db_available and source == SOURCE_JSON:
+        try:
+            database.update_one(
+                DEF_DB_COL_STATION,
+                {"_id": station_name},
+                {**config},
+                upsert=True,
+            )
+        except Exception as err:
+            err_msg = f"failed to save station config to DB: {err}"
+            procedure.nextstate_exit()
+            return err_msg
+
+    station = Station(config)
+    set_station(station)
+    framework.context.attribute_set("station", station)
+    return f"station config of: {station_name} from: {source}"
 
 
 def runtime_boot_heartbeat(step_interface: StepInterface):
@@ -94,5 +125,6 @@ def export_procedure(**kwargs):
     """Build the boot procedure with its steps and return the exported procedure."""
     builder = ProcedureBuilder("boot")
     builder.step_call(runtime_station_config)
+    builder.step_call(runtime_example)
     builder.step_call(runtime_boot_heartbeat)
     return builder.export(**kwargs)

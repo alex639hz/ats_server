@@ -58,7 +58,7 @@ def runtime_dut_test_example(step_interface: StepInterface):
 
 def runtime_read_scope(step_interface: StepInterface):
     procedure, args = extract_step_interface(step_interface)
-    scope: Scope = get_station().repository.get_instrument_by_label("scope")
+    scope: Scope = get_station().inst.get_instrument_by_label("scope")
     scope.setup()
     scope.get_waveform_auto()
 

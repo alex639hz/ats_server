@@ -1,8 +1,10 @@
 """Author: Alex Zvuluny | Email: alex.639hz@gmail.com"""
 
+import importlib
 import logging
 import time
 
+from ats_engine.procedure import Procedure
 from instrument.instrument_types import InstrumentType
 from instrument.types.thermal import Thermal
 from dut.dut_a.dut_a import DutA
@@ -10,6 +12,7 @@ from instrument.instrument_repo import repository
 from instrument.types.power import PowerSupply
 from project.conf import PATH_INSTRUMENTS
 from datetime import datetime, timezone
+from procs.boot.validator_proc import export_procedure as export_validator
 
 logger = logging.getLogger("[station]")
 
@@ -38,17 +41,17 @@ class Station:
         self.config = dict(config)
 
         project = self.config.get("project", {})
-        if not isinstance(project, dict):
-            raise ValueError("'project' in station config must be a JSON object")
+
         self.project = dict(project)
 
         self.dut = DutA()
 
         repository.initialize_with_json(PATH_INSTRUMENTS)
-        self.repository = repository
+        self.inst = repository
         self.thermal = self.get_thermal_instrument()
 
     def power_on(self):
+        power_sequence_on = self.project.get("power_sequence_on")
         project_name = self.project["name"]
         stack = repository.stack_by_type(InstrumentType.POWER)
         list = [ps.power_on() for ps in stack if isinstance(ps, PowerSupply)]
@@ -60,8 +63,8 @@ class Station:
         return self
 
     def list_power_sources(self):
-        stack = repository.stack_by_type(InstrumentType.POWER)
-        results = stack.get_labels()
+        repository.stack_by_type(InstrumentType.POWER)
+        results = repository.stack_get_labels()
         return results
 
     def get_thermal_instrument(self) -> Thermal:
@@ -84,3 +87,16 @@ class Station:
 
     def thermal_get(self):
         return self.thermal.get_temperature()
+
+    def load_test_script_from_fs(self, test_name="usb3_tx_example_proc.py"):
+        """return built proc from /procs/testers/<test_name>.py"""
+
+        module_name = f"procs.testers.{test_name}"
+        try:
+
+            imp = importlib.import_module(module_name)
+            proc: Procedure = imp.export_procedure()
+            export_validator([proc])
+            return proc
+        except Exception as err:
+            logger.error(f"test '{test_name}' failed to load: {err}")

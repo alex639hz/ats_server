@@ -19,39 +19,11 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class RepoStack:
-
-    stack: list[InstrumentBase] = []
-
-    def __init__(self) -> None:
-        pass
-
-    def append(self, element: InstrumentBase):
-        self.stack.append(element)
-
-    def clear(self):
-        self.stack.clear()
-
-    def get_labels(self) -> list[str]:
-        return [instrument.get_label() for instrument in self.stack]
-
-    def get_element_by_index(self, index):
-        return self.stack[index]
-
-    def __iter__(self):
-        return iter(self.stack)
-
-    def __len__(self):
-        return len(self.stack)
-
-
 class InstrumentRepo:
 
-    repo: dict[str, InstrumentBase] = {}
-    stack = RepoStack()
-
     def __init__(self):
-        pass
+        self.stack: list[InstrumentBase] = []
+        self.repo: dict[str, InstrumentBase] = {}
 
     def __iter__(self):
         return iter(self.repo.values())
@@ -62,6 +34,21 @@ class InstrumentRepo:
     def add(self, instrument: InstrumentBase):
         """Called by InstrumentBase for every initialized instrument."""
         self.repo[instrument.get_label()] = instrument
+
+    def stack_append(self, element: InstrumentBase):
+        """Append an instrument to the stack."""
+        self.stack.append(element)
+
+    def stack_clear(self):
+        """Empty the stack. Registered instruments stay in the repo."""
+        self.stack.clear()
+
+    def stack_get_labels(self) -> list[str]:
+        """Labels of the instruments in the stack."""
+        return [instrument.get_label() for instrument in self.stack]
+
+    def stack_get_element_by_index(self, index):
+        return self.stack[index]
 
     def get_instrument_by_label(self, label) -> Any:
         inst = self.repo.get(label)
@@ -75,34 +62,22 @@ class InstrumentRepo:
 
         return inst
 
-    def get_all_labels(self):
-        # res = []
-        # for label in self.repo.keys():
-        #     res.append(label)
-        # return res
-        self.stack_all()
-        result = self.stack.get_labels()
-
     def stack_by_type(self, instrument_type: InstrumentType):
         """Collect all registered instruments of the given type (e.g. InstrumentType.POWER),
         in registration order, store them in self.stack and return it."""
 
         # rebuild from scratch so repeated calls don't accumulate duplicates
-        self.stack.clear()
+        self.stack_clear()
         for inst in self.repo.values():
             if inst.get_type() is instrument_type:
-                self.stack.append(inst)
+                self.stack_append(inst)
         return self.stack
 
     def stack_all(self):
-        self.stack.clear()
+        self.stack_clear()
         for inst in self.repo.values():
-            self.stack.append(inst)
+            self.stack_append(inst)
         return self.stack
-
-    # def get_labels_by_type(self, instrument_type: InstrumentType) -> list[str]:
-    #     self.stack_by_type(instrument_type).get_labels()
-    #     return self.stack.get_labels()
 
     def request_all_instruments_model(self):
         res = []

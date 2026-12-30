@@ -81,7 +81,7 @@ def procedure_start():
                 )
             # stopped or completed: remove it first (skipped if already removed)
             framework.request_procedure_delete(_validator)
-        _validator = export_validator(tester_procs)  # appends and starts
+        _validator = export_validator(tester_procs, append=False)  # appends and starts
 
     return DEF_OK
 
