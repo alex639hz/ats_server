@@ -17,6 +17,7 @@ def runtime_example(step_interface: StepInterface):
     procedure, _ = extract_step_interface(step_interface)
     # load_test_script_from_fs()
     station: Station = framework.context.attribute_get("station")
+    station.load_test_script_from_fs()
     station.power_off()
     pass
 

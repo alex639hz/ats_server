@@ -7,6 +7,7 @@ from ats_engine.types import StepInterface, extract_step_interface
 
 # from ats_engine.utils import Utils
 from dut.dut_types import *
+from project.conf import DEF_OK
 from project.station import get_station
 
 # from dut.dut_a import
@@ -23,10 +24,12 @@ PROCEDURE_NAME = "usb_tx_10G"
 def runtime_dut_activate(step_interface: StepInterface):
     procedure, args = extract_step_interface(step_interface)
     get_station().dut.activate(get_station().dut.activation_map.ACTIVATE_USBTX_10GHZ)
+    return DEF_OK
 
 
 def runtime_dut_test(step_interface: StepInterface):
     procedure, args = extract_step_interface(step_interface)
+    return DEF_OK
 
 
 def runtime_dut_test_example(step_interface: StepInterface):

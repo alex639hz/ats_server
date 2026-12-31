@@ -10,7 +10,7 @@ from project.conf import VALIDATOR_LABEL
 from project.station import Station
 
 PROCEDURE_LABEL = "heartbeat"
-HEARTBEAT_SECONDS = 1.0
+HEARTBEAT_SECONDS = 5
 
 
 def _is_validating() -> bool | str:
@@ -52,7 +52,7 @@ def runtime_heartbeat(step_interface: StepInterface):
         procedure.log_err(f"is_alive: last_ping not saved: {err}")
 
     procedure.nextstate_sleep_and_repeat(HEARTBEAT_SECONDS)
-    SHOULD_LOG = False
+    SHOULD_LOG = False  #
     if SHOULD_LOG:
         return f"count: {count}"
 

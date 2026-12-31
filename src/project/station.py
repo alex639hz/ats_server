@@ -1,5 +1,3 @@
-"""Author: Alex Zvuluny | Email: alex.639hz@gmail.com"""
-
 import importlib
 import logging
 import time
@@ -50,6 +48,9 @@ class Station:
         self.inst = repository
         self.thermal = self.get_thermal_instrument()
 
+    def get_instrument_by_label(self, label):
+        return self.inst.get_instrument_by_label(label)
+
     def power_on(self):
         power_sequence_on = self.project.get("power_sequence_on")
         project_name = self.project["name"]
@@ -88,15 +89,24 @@ class Station:
     def thermal_get(self):
         return self.thermal.get_temperature()
 
-    def load_test_script_from_fs(self, test_name="usb3_tx_example_proc.py"):
-        """return built proc from /procs/testers/<test_name>.py"""
+    # this is example for dynamically loading and serializing many procedures into a single procedure
+    def load_test_script_from_fs(self, test_name="usb3_tx_example_proc"):
+        """Import procs/testers/<test_name>.py and return the module."""
+        # a bare module name only, so nothing outside procs/testers can be imported
+        if not isinstance(test_name, str) or not test_name.isidentifier():
+            raise ValueError(f"invalid test '{test_name}'")
 
         module_name = f"procs.testers.{test_name}"
         try:
 
             imp = importlib.import_module(module_name)
             proc: Procedure = imp.export_procedure()
-            export_validator([proc])
+            export_validator([proc, proc, proc])
             return proc
         except Exception as err:
-            logger.error(f"test '{test_name}' failed to load: {err}")
+            # a missing import inside the script is a broken script, not a missing one
+            if isinstance(err, ModuleNotFoundError) and err.name == module_name:
+                raise FileNotFoundError(f"test '{test_name}' not found") from err
+            message = f"test '{test_name}' failed to load: {err}"
+            logger.error(message)
+            raise RuntimeError(message) from err
